@@ -1,0 +1,121 @@
+# Coach course à pied perso — Spec
+
+Spec validée le 2026-12-09 (session de cadrage).
+
+## 1. But
+
+Une appli pour **un seul utilisateur** (moi), **course à pied uniquement** pour l'instant.
+Elle joue le rôle d'un coach : elle me questionne, détermine un objectif chiffré et une date,
+construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
+
+## 2. Données
+
+- Chaîne : **montre Garmin → Garmin Connect → intervals.icu → l'appli** (API intervals.icu, clé API perso).
+  - Garmin n'a pas d'API ouverte aux particuliers ; Strava ne fournit ni sommeil ni HRV. intervals.icu couvre activités, sommeil, HRV, FC repos, poids.
+- **Séances planifiées → montre** : l'appli écrit les séances dans le calendrier intervals.icu, qui les pousse sur Garmin.
+- Synchronisation :
+  - bouton **« Synchroniser »** dans l'appli ;
+  - synchro automatique **à l'ouverture** ;
+  - **tâche quotidienne le matin** (cron Vercel, 1×/jour gratuit) pour l'ajustement du jour.
+
+## 3. Fonctionnement du coach
+
+### 3.1 Questionnaire de départ
+- fréquence d'entraînement souhaitée
+- jours disponibles + jour de la sortie longue
+- temps max par séance
+- historique (ancienneté, records éventuels)
+- blessures passées / actuelles
+- autres sports, activité physique au travail
+- accès piste / côtes
+- envie / objectif (même vague)
+
+### 3.2 Objectif
+- L'utilisateur donne une envie (ex. « progresser sur 10 km »).
+- L'appli analyse le niveau actuel (allures récentes, VO2max Garmin, volume) et **propose un objectif chiffré + une date** (ex. « 10 km en 47:00 d'ici 14 semaines »).
+- L'utilisateur accepte ou ajuste. Option : caler sur une vraie course datée.
+
+### 3.3 Méthode
+- Allures **Daniels (VDOT)** calculées depuis les performances.
+- Répartition **80/20** (80 % facile, 20 % intensité).
+
+### 3.4 Plan
+- **Phases** visibles jusqu'à l'objectif (base → développement → affûtage).
+- **2 semaines détaillées** séance par séance.
+- Réestimation du niveau toutes les ~4 semaines ; l'objectif ou la date peuvent être révisés.
+
+### 3.5 Adaptation
+- **Chaque matin** : ajustement selon sommeil, HRV, fatigue → notification si la séance du jour change.
+- **Chaque semaine** : replanification des 2 semaines à venir.
+
+### 3.6 Bilan après séance (automatique dès que la course est synchronisée)
+- prévu vs réalisé, allures, zones cardio
+- points positifs, à corriger, impact sur la suite
+- demande du **ressenti** : note d'effort 1–10 + commentaire libre (alimente l'adaptation)
+
+### 3.7 Discussion avec le coach
+- chat libre (« j'ai mal au mollet », « je pars 10 jours »…)
+- raccourcis : **douleur**, **absence**, **décaler une séance**
+
+### 3.8 Garde-fous (règles que l'IA ne peut jamais enfreindre)
+1. Volume hebdo : **+10 % max** d'une semaine à l'autre.
+2. Une **semaine allégée toutes les 3–4 semaines**.
+3. **Jamais deux séances intenses d'affilée.**
+4. Douleur signalée → séance remplacée par repos ou footing facile ; conseil de consulter si ça persiste.
+5. HRV ou sommeil très mauvais → intensité du jour annulée.
+
+## 4. Cerveau
+
+- **Moteur de règles** = cœur, fonctionne seul (plan, allures, adaptations, garde-fous, bilans chiffrés).
+- **Gemini API (offre gratuite, clé Google AI Studio)** par-dessus : bilans rédigés, discussion, nuances.
+  - Toute proposition de l'IA passe par les garde-fous avant d'être appliquée.
+  - Si quota dépassé / IA indisponible → bascule sur les règles, sans planter.
+  - Fournisseur interchangeable (Claude possible plus tard).
+  - NB : l'abonnement Gemini (offre étudiant) ne donne pas d'accès API ; l'offre gratuite de l'API est séparée. Sur l'offre gratuite, Google peut utiliser les données envoyées pour améliorer ses modèles.
+
+## 5. Technique (budget 0 €)
+
+- **PWA** installée sur iPhone (ajout à l'écran d'accueil → notifications push possibles).
+- **Next.js**, hébergé sur **Vercel** (offre gratuite).
+- Base **Supabase** (offre gratuite) : profil, objectif, plan, bilans, historique du coach.
+- Accès protégé par un **mot de passe unique**.
+- Français, km, min/km.
+- Code sur **GitHub** (plus tard).
+
+## 6. Écrans
+
+1. **Questionnaire** de départ
+2. **Objectif** proposé (accepter / ajuster)
+3. **Aujourd'hui** : séance du jour, état de forme (sommeil, HRV, fatigue), bouton Synchroniser
+4. **Plan** : phases + 2 semaines détaillées
+5. **Bilan** de séance : prévu vs réalisé, zones, conseil, ressenti
+6. **Coach** : discussion + raccourcis
+7. **Progression** : allures estimées, volume, trajectoire vers l'objectif
+8. *(vraie appli seulement)* **Réglages** : mot de passe, connexion intervals.icu, clé Gemini
+
+## 7. Style
+
+- **Sombre et sportif**, façon écran de montre, contrasté, une couleur vive pour l'effort.
+- Interface conçue avec le skill **impeccable**.
+
+## 8. Prototype (cette session)
+
+- Page web mobile publiée sur claude.ai, ouvrable sur iPhone sans installation.
+- **Coureur fictif** avec 8 semaines d'historique simulé (courses, sommeil, HRV).
+- **Vrai moteur de règles** en JS : questionnaire → allures Daniels → objectif + date → plan.
+- Textes « IA » simulés (une page claude.ai ne peut pas appeler Gemini ni intervals.icu).
+- Les 7 écrans ci-dessus.
+
+## 9. À faire côté utilisateur (vraie appli, pas le proto)
+
+- Créer un compte **intervals.icu** et le relier à Garmin Connect ; activer l'envoi des séances planifiées vers Garmin ; récupérer la clé API.
+- Générer une clé **Gemini API** gratuite sur Google AI Studio.
+- Créer un repo GitHub.
+
+## 10. Ordre de travail
+
+1. Spec (ce document)
+2. `/impeccable:impeccable init` → PRODUCT.md
+3. `shape` des écrans → construction du prototype
+4. `critique` → `polish` → publication
+5. Vraie appli : `domain-modeling`, moteur de règles en `tdd`, intégrations, `security-review`
