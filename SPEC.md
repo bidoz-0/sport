@@ -1,4 +1,4 @@
-# Coach course à pied perso — Spec
+# Allure — coach course à pied perso — Spec
 
 Spec validée le 2026-12-09 (session de cadrage).
 

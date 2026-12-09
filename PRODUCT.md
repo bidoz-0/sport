@@ -43,7 +43,7 @@ A coach built for one runner's own data and constraints, at zero cost: a rules e
 - Budget is 0 €. Single user, single password.
 - Language French; units km and min/km.
 - Prototype cannot call intervals.icu or Gemini: data and AI texts are simulated there, and that must be stated in the prototype.
-- Open decision: product name (not chosen yet).
+- Product name: **Allure**.
 
 ## Brand Commitments
 
