@@ -46,7 +46,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Points connus à reprendre
 
-- Garde-fou « +10 % de volume max » : le moteur le compte par rapport à la **dernière semaine de charge**. Les semaines allégées ne comptent pas, donc la semaine qui suit une semaine allégée remonte au niveau d'avant. C'est à faire valider par l'utilisateur.
+- Garde-fou « +10 % de volume max » : comparé à la **dernière semaine de charge** (les semaines allégées ne comptent pas). Décision par défaut prise par le coach, l'utilisateur ne souhaitant pas trancher ce point technique ; modifiable (voir `SPEC.md` §3.8).
 - Le prototype (`prototype/engine.js`) garde l'ancien moteur, avec les défauts listés plus haut. À décider : reporter les corrections dans le prototype, ou attendre la vraie appli.
 - Avec 3 séances par semaine et peu de volume au départ, les plans montent lentement : le moteur préfère rester sous la cible que dépasser un garde-fou.
 - Le prototype garde son état dans le `localStorage` du navigateur. La vraie appli utilisera Supabase.

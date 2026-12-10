@@ -66,7 +66,7 @@ construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
 
 Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardrails.test.ts`, `readiness.test.ts`, `adapt.test.ts`) :
 - Les volumes se comptent sur les **séances réellement prescrites** (somme des km), pas sur une cible théorique. La course de l'objectif n'est pas comptée.
-- Règle 1 : chaque semaine de charge fait au plus +10 % de la **dernière semaine de charge** ; la première semaine se compare au volume actuel du coureur.
+- Règle 1 : chaque semaine de charge fait au plus +10 % de la **dernière semaine de charge** ; la première semaine se compare au volume actuel du coureur. Décision par défaut (10/12/2026), modifiable : la semaine qui suit une semaine allégée peut donc remonter au niveau d'avant l'allègement, comme le font les plans classiques.
 - Règle 2 : au plus 3 semaines de charge d'affilée ; une semaine allégée fait au plus 90 % de la dernière semaine de charge (le moteur vise 80 %) ; une semaine d'affûtage n'en dépasse jamais le volume.
 - Règle 3 : jamais deux séances intenses (qualité ou course) deux jours de suite, y compris du dimanche au lundi suivant. Vaut aussi quand le coureur déplace une séance.
 - Règle 4 : douleur → repos, avec le conseil de consulter si elle dure.
