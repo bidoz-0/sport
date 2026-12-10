@@ -14,7 +14,7 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 
 - `SPEC.md` : la spec validée. **Source de vérité fonctionnelle** : toute nouvelle fonctionnalité doit y être ajoutée.
 - `PRODUCT.md` : la fiche produit lue par le skill impeccable (utilisateur, ton, contraintes).
-- `DESIGN.md` et `.impeccable/design.json` : le système visuel « piste de nuit » (tokens, règles, composants).
+- `DESIGN.md` et `.impeccable/design.json` : le système visuel : le style standard des applis de sport, au niveau de Strava et Garmin Connect (tokens, règles, composants).
 - `docs/brief-prototype.md` : le brief UX des écrans.
 - `prototype/` : le prototype publié sur claude.ai. `engine.js` est le moteur de règles, sans DOM, à reprendre tel quel dans la vraie appli.
 
@@ -23,7 +23,7 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 - **Langue** : on parle français avec l'utilisateur. Interface en français, km, min/km, tutoiement. Le ton du coach est technique et neutre : chiffres d'abord, pas de flatterie.
 - **Budget 0 €** : uniquement des offres gratuites (Vercel, Supabase, API Gemini gratuite, intervals.icu).
 - **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 5 garde-fous sont listés dans `SPEC.md` §3.8.
-- **Interface** : tout travail visuel passe par le skill `impeccable`. Le rouge brique est réservé à l'effort (voir la règle Tartan dans `DESIGN.md`).
+- **Interface** : tout travail visuel passe par le skill `impeccable`. L'orange est réservé à l'effort, à l'action principale de l'écran et à l'onglet actif (voir `DESIGN.md`).
 - **Moteur de règles** : on le code et on le modifie tests d'abord (skill `tdd`). Une erreur dans les allures ou les garde-fous fait mal courir l'utilisateur.
 - **Données** : dans le prototype, tout est simulé et doit être affiché comme tel. Ne jamais inventer de résultats ni de témoignages.
 - **Secrets** : clés intervals.icu et Gemini uniquement en variables d'environnement, jamais dans le repo (il est public).

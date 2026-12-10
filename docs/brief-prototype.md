@@ -1,7 +1,9 @@
 # Brief — prototype Allure (shape)
 
 Mode : **Operate** (l'utilisateur fait une tâche : savoir quoi courir, à quelle allure, et rendre compte).
-Univers choisi : **La piste de nuit**. Tirage impeccable en mode réduit (seed:cdc5cfc97fbe2846, sans challengers) ; choix de l'utilisateur = la proposition d'impeccable, pas la piste tirée au sort (le dossard).
+> **Univers remplacé en décembre 2026** : l'utilisateur a rejeté « la piste de nuit » (trop générique). Nouveau style : le standard des applis de sport (voir `DESIGN.md` et `.impeccable/surfaces/prototype-index-html.md`). Les parties « univers » ci-dessous sont historiques ; les écrans, états et interactions restent valables.
+
+Univers d'origine : **La piste de nuit**. Tirage impeccable en mode réduit (seed:cdc5cfc97fbe2846, sans challengers) ; choix de l'utilisateur = la proposition d'impeccable, pas la piste tirée au sort (le dossard).
 
 ## 1. Job et public
 Le propriétaire seul, sur iPhone. Deux moments clés : **le matin** (lumière intérieure, il veut savoir ce qu'il court aujourd'hui et pourquoi) et **juste avant de courir** (dehors, en plein jour, téléphone à bout de bras : il veut la structure et les allures).

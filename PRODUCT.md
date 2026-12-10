@@ -49,6 +49,7 @@ A coach built for one runner's own data and constraints, at zero cost: a rules e
 
 - Coach voice: technical and neutral. Facts and numbers first, little emotion, no flattery, no hype. Informal "tu" in French.
 - Visual constraint stated by the user: dark and sporty, watch-face feel, high contrast, one vivid colour for effort.
+- Standing preference (December 2026): the user rejected the bespoke "piste de nuit" world as generic-looking and, from a full direction round, chose the category standard. Allure follows the familiar sport-app grammar and is held to the craft level of Strava and Garmin Connect (without copying their branding).
 
 ## Evidence on Hand
 
