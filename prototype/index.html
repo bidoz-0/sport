@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1c">
+<title>Allure</title>
+<meta name="claude:search" content="Prototype d'appli de coach de course à pied sur iPhone, au style piste d'athlétisme de nuit. On remplit un questionnaire, l'appli propose un objectif chiffré avec une date, génère un plan d'entraînement en couloirs, adapte la séance du jour selon la forme et fait le bilan de chaque course. Données simulées d'un coureur fictif.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="demo" aria-labelledby="demo-title">
+  <form method="dialog" class="sheet">
+    <div class="sheet-head">
+      <h2 id="demo-title">Panneau démo</h2>
+      <button class="icon-btn" value="close" aria-label="Fermer"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p class="muted">Tout est simulé : coureur fictif, données de montre et textes du coach. Ces boutons déclenchent ce qui arrivera pour de vrai.</p>
+    <div class="demo-list">
+      <button type="button" data-demo="run"><svg><use href="#i-run"/></svg><span><b>Une course arrive</b><small>La séance du jour est synchronisée, le bilan s'ouvre</small></span></button>
+      <button type="button" data-demo="night"><svg><use href="#i-moon"/></svg><span><b>Mauvaise nuit</b><small>4 h 40 de sommeil, HRV basse : la séance s'adapte</small></span></button>
+      <button type="button" data-demo="pain"><svg><use href="#i-alert"/></svg><span><b>Signaler une douleur</b><small>Ouvre le coach sur le raccourci douleur</small></span></button>
+      <button type="button" data-demo="syncfail"><svg><use href="#i-sync"/></svg><span><b>Synchro en échec</b><small>La prochaine synchro échoue, pour voir l'erreur</small></span></button>
+      <button type="button" data-demo="reset" class="danger"><svg><use href="#i-reset"/></svg><span><b>Repartir de zéro</b><small>Efface tout et relance le questionnaire</small></span></button>
+    </div>
+  </form>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="M3 6.5h18M3 12h18M3 17.5h18"/><path d="M7 4v16"/></symbol>
+    <symbol id="i-coach" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/></symbol>
+    <symbol id="i-prog" viewBox="0 0 24 24"><path d="M3.5 19.5h17"/><path d="M5 15.5l4.5-4.5 3.5 3 6-7"/><path d="M15 7h4v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="1.8"/><path d="M8 21l3.2-5.5 3.3 2.5V21M6 12l3-3.5h4.5l2.5 3.5 3 1M11.2 15.5l1.8-7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 4.5V9H9"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.2 1.2 0 0 0 1 1.5h12a1.2 1.2 0 0 0 1-1.5l-5.5-9.5v-6"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-7.5-6 15.5-2.5-6.5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
+  </defs>
+</svg>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
