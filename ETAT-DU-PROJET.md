@@ -14,14 +14,14 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 2. **Nom** : Allure.
 3. **Fiche produit** pour impeccable : `PRODUCT.md`.
 4. **Brief UX** des écrans : `docs/brief-prototype.md`.
-5. **Univers visuel** choisi par l'utilisateur : « la piste de nuit ». Le tirage d'impeccable n'a pas pu joindre son serveur (réseau bloqué), il a tourné en mode réduit.
+5. **Univers visuel** : le premier (« la piste de nuit », tirage impeccable en mode réduit faute de réseau) a été **rejeté** par l'utilisateur, jugé trop générique. Le 10 décembre, un environnement cloud « sport » a été créé pour autoriser `impeccable.style`. Un vrai tirage a été fait (Dossard, Feuille de résultats, Billet + tableau des départs, standard). L'utilisateur a choisi **le style standard des applis de sport**, avec pour barre de qualité **Strava et Garmin Connect**.
 6. **Prototype** (`prototype/`) :
    - 7 écrans : questionnaire, objectif, Aujourd'hui, Plan, Bilan, Coach, Progression ;
    - un mode séance plein écran et un panneau démo ;
    - le vrai moteur de règles dans `engine.js` : VDOT Daniels, allures, 80/20, phases, garde-fous, forme du jour, adaptation, bilan ;
    - données et textes IA simulés.
-7. **Revue de fin impeccable** : deux séries de corrections appliquées. Le seul point resté ouvert côté relecteur (une capture du bouton de synchro en erreur) a été vérifié à la main : le bouton s'affiche bien en ambre avec « Réessayer ».
-8. **Système de design** : `DESIGN.md` et `.impeccable/design.json`.
+7. **Refonte visuelle** (10 décembre) : fond noir, cartes grises, police système iOS. L'orange est réservé à l'effort, à l'action principale et à l'onglet actif. Revue de fin impeccable : une série de 7 corrections, puis verdict « ship ».
+8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
 
 ## Décisions clés (le détail est dans SPEC.md)
 
@@ -37,9 +37,9 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 - Le moteur n'a pas encore de tests automatisés. Seul un script manuel a servi à le vérifier.
 - Le prototype garde son état dans le `localStorage` du navigateur. La vraie appli utilisera Supabase.
 - Dettes de style relevées par l'auteur du DESIGN.md :
-  - la classe `.seg` sert à deux choses (barre de couloir et contrôle segmenté) ;
-  - deux règles CSS sont déclarées en double ;
-  - des tailles de titres sont écrites dans `app.js` au lieu du CSS.
+  - les dettes de l'ancien style (`.seg` en double usage, tailles de titres dans `app.js`) ont été réglées par la refonte ;
+  - pas de score de forme en anneau : le moteur ne calcule pas de score et le prototype n'invente pas de métrique. À décider pour la vraie appli ;
+  - pistes relevées par le relecteur, au niveau Strava/Garmin : tours par km dans le Bilan, bloc en cours et temps restant dans le mode séance, jauge de volume dans « Cette semaine ».
 
 ## Prochaine étape
 
