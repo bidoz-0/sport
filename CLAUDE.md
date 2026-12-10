@@ -1,0 +1,33 @@
+# Allure — coach course à pied perso
+
+Appli pour un seul utilisateur : elle lit les données de sa montre Garmin (via intervals.icu), propose un objectif chiffré, construit et adapte un plan, et fait le bilan de chaque course.
+
+## Au début de chaque session
+
+Lis **`ETAT-DU-PROJET.md`** : où on en est, ce qui est décidé, la prochaine étape. Reprends à partir de là.
+
+## À la fin de chaque session
+
+Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, la prochaine étape. Commit et push.
+
+## Où trouver quoi
+
+- `SPEC.md` : la spec validée. **Source de vérité fonctionnelle** : toute nouvelle fonctionnalité doit y être ajoutée.
+- `PRODUCT.md` : la fiche produit lue par le skill impeccable (utilisateur, ton, contraintes).
+- `DESIGN.md` et `.impeccable/design.json` : le système visuel « piste de nuit » (tokens, règles, composants).
+- `docs/brief-prototype.md` : le brief UX des écrans.
+- `prototype/` : le prototype publié sur claude.ai. `engine.js` est le moteur de règles, sans DOM, à reprendre tel quel dans la vraie appli.
+
+## Règles du projet
+
+- **Langue** : on parle français avec l'utilisateur. Interface en français, km, min/km, tutoiement. Le ton du coach est technique et neutre : chiffres d'abord, pas de flatterie.
+- **Budget 0 €** : uniquement des offres gratuites (Vercel, Supabase, API Gemini gratuite, intervals.icu).
+- **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 5 garde-fous sont listés dans `SPEC.md` §3.8.
+- **Interface** : tout travail visuel passe par le skill `impeccable`. Le rouge brique est réservé à l'effort (voir la règle Tartan dans `DESIGN.md`).
+- **Moteur de règles** : on le code et on le modifie tests d'abord (skill `tdd`). Une erreur dans les allures ou les garde-fous fait mal courir l'utilisateur.
+- **Données** : dans le prototype, tout est simulé et doit être affiché comme tel. Ne jamais inventer de résultats ni de témoignages.
+- **Secrets** : clés intervals.icu et Gemini uniquement en variables d'environnement, jamais dans le repo (il est public).
+
+## Republier le prototype
+
+L'artifact claude.ai « Allure » a le slug `336bea69-09c8-4224-8e77-2e89f189a2aa`. Republie-le avec `publish_files` (les fichiers de `prototype/`) plutôt que d'en créer un nouveau, pour garder le même lien.
