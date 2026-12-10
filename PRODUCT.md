@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-- Real app: Next.js PWA installed on iPhone, hosted on Vercel (free tier), Supabase database (free tier). Chosen by the user during the scoping session.
+- Real app: Static PWA (Next.js export) installed on the iPhone home screen, hosted free on GitHub Pages. No server, no database, no account: data and API keys stay on the phone (localStorage). Changed on 10 Dec 2026: the user found Vercel + Supabase + Google login too heavy for a personal project.
 - Prototype (current phase): one static HTML/CSS/JS page published as a claude.ai artifact, opened on iPhone, with simulated data and the real rules engine in JS.
 
 ## Users

@@ -1,13 +1,14 @@
+'use client';
 import { addDays, DISTANCES, formatPace, formatTime, predictRaceTime, toIso, trainingPaces } from '@/engine';
 import { Icon } from '@/components/Icon';
 import { Notices } from '@/components/Notices';
 import { TopBar } from '@/components/TopBar';
 import { startingPoint } from '@/lib/coach/start';
-import { getCoach } from '@/lib/server/coach';
+import { useCoach } from '@/components/CoachProvider';
 import { paceText } from '@/lib/ui/format';
 
-export default async function ProgressionPage() {
-  const coach = await getCoach();
+export default function ProgressionPage() {
+  const coach = useCoach();
   const { goal, plan } = coach.state;
   const start = startingPoint(coach.data, coach.today);
   const d = DISTANCES[goal.distance];

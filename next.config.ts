@@ -1,19 +1,15 @@
 import type { NextConfig } from 'next';
 
+/** Sur GitHub Pages l'appli vit sous /sport : le workflow passe PAGES_BASE_PATH=/sport. En local, aucune base. */
+const basePath = process.env.PAGES_BASE_PATH ?? '';
+
 const nextConfig: NextConfig = {
+  output: 'export',
+  trailingSlash: true,
+  basePath,
+  images: { unoptimized: true },
   poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'same-origin' },
-        ],
-      },
-    ];
-  },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };
 
 export default nextConfig;

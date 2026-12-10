@@ -1,3 +1,4 @@
+'use client';
 import { formatHours } from '@/engine';
 import { Icon } from '@/components/Icon';
 import { Notices } from '@/components/Notices';
@@ -5,13 +6,13 @@ import { SessionLegend, SessionTrack } from '@/components/SessionTrack';
 import { TopBar } from '@/components/TopBar';
 import { WeekLanes } from '@/components/WeekLanes';
 import { todayView } from '@/lib/coach/today';
-import { getCoach } from '@/lib/server/coach';
+import { useCoach } from '@/components/CoachProvider';
 import { cap, frDate, keyPace, km1 } from '@/lib/ui/format';
 
 const VERDICT = { pret: 'Prêt', prudence: 'Prudence', repos: 'Repos' } as const;
 
-export default async function TodayPage() {
-  const coach = await getCoach();
+export default function TodayPage() {
+  const coach = useCoach();
   const { plan } = coach.state;
   const v = todayView(plan, coach.data.days, coach.todayIso);
   const r = v.readiness;

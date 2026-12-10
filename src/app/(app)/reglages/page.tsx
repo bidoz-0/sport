@@ -1,7 +1,7 @@
+'use client';
+import { useState } from 'react';
+import { useCoach } from '@/components/CoachProvider';
 import { TopBar } from '@/components/TopBar';
-import { getCoach } from '@/lib/server/coach';
-import { logout } from '../../connexion/actions';
-import { rebuildPlan } from './actions';
 
 type State = 'on' | 'todo' | 'bad';
 const Row = ({ what, state, label, why }: { what: string; state: State; label: string; why?: string }) => (
@@ -12,29 +12,51 @@ const Row = ({ what, state, label, why }: { what: string; state: State; label: s
   </div>
 );
 
-export default async function SettingsPage() {
-  const coach = await getCoach();
-  const c = coach.config;
+export default function SettingsPage() {
+  const coach = useCoach();
+  const s = coach.settings;
+  const [key, setKey] = useState(s.intervalsKey);
+  const [athlete, setAthlete] = useState(s.athleteId);
+  const [gemini, setGemini] = useState(s.geminiKey);
+  const linked = !coach.data.simulated;
+  const dirty = key !== s.intervalsKey || athlete !== s.athleteId || gemini !== s.geminiKey;
+
   return (
     <>
-      <TopBar title="Réglages" simulated={coach.data.simulated} synced={!coach.data.simulated} />
+      <TopBar title="Réglages" simulated={coach.data.simulated} synced={linked} />
 
       <h2 className="group-title">Connexions</h2>
       <div className="rows">
-        <Row what="Montre (intervals.icu)" state={c.intervals ? 'todo' : 'bad'} label={c.intervals ? 'Clé reçue' : 'Non relié'}
-          why={c.intervals ? 'La lecture des activités, du sommeil et de l’HRV reste à coder : données simulées en attendant.' : 'Il manque INTERVALS_API_KEY et INTERVALS_ATHLETE_ID.'} />
-        <Row what="Coach IA (Gemini)" state={c.gemini ? 'todo' : 'bad'} label={c.gemini ? 'Clé reçue' : 'Non relié'}
-          why={c.gemini ? 'La discussion reste à coder.' : 'Il manque GEMINI_API_KEY.'} />
-        <Row what="Base de données (Supabase)" state={c.supabase ? 'on' : 'bad'} label={c.supabase ? 'Branchée' : 'En mémoire'}
-          why={c.supabase ? undefined : 'Il manque SUPABASE_URL et SUPABASE_SECRET_KEY : rien n’est gardé entre deux redémarrages.'} />
-        <Row what="Tâche du matin" state={c.cronSecret ? 'on' : 'bad'} label={c.cronSecret ? 'Active' : 'Inactive'}
-          why={c.cronSecret ? undefined : 'Il manque CRON_SECRET.'} />
+        <Row what="Montre (intervals.icu)" state={linked ? 'on' : coach.syncError ? 'bad' : 'todo'}
+          label={linked ? 'Reliée' : coach.syncError ? 'Erreur' : 'Non relié'}
+          why={coach.syncError ?? (linked ? undefined : 'Colle ta clé API et ton Athlete ID ci-dessous.')} />
+        <Row what="Coach IA (Gemini)" state={s.geminiKey ? 'todo' : 'bad'} label={s.geminiKey ? 'Clé reçue' : 'Non relié'}
+          why={s.geminiKey ? 'La discussion reste à coder.' : 'Facultatif pour l’instant.'} />
       </div>
-      {c.problems.length > 0 && (
-        <div className="rows">
-          {c.problems.map(p => <Row key={p} what={p} state="bad" label="À corriger" />)}
-        </div>
-      )}
+
+      <h2 className="group-title">Tes clés</h2>
+      <form
+        className="rows fields"
+        onSubmit={e => {
+          e.preventDefault();
+          coach.updateSettings({ intervalsKey: key, athleteId: athlete, geminiKey: gemini });
+        }}
+      >
+        <label>
+          <span className="what">intervals.icu : clé API</span>
+          <input type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} value={key} onChange={e => setKey(e.target.value)} />
+        </label>
+        <label>
+          <span className="what">intervals.icu : Athlete ID (i123456)</span>
+          <input type="text" autoComplete="off" autoCapitalize="off" spellCheck={false} value={athlete} onChange={e => setAthlete(e.target.value)} />
+        </label>
+        <label>
+          <span className="what">Gemini : clé API (facultatif)</span>
+          <input type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} value={gemini} onChange={e => setGemini(e.target.value)} />
+        </label>
+        <p className="why">Les clés restent sur ce téléphone. Elles ne sont envoyées qu’à intervals.icu et à Google, jamais ailleurs.</p>
+        <button className="btn" type="submit" disabled={!dirty}>Enregistrer et synchroniser</button>
+      </form>
 
       <h2 className="group-title">Plan</h2>
       <div className="rows">
@@ -43,8 +65,9 @@ export default async function SettingsPage() {
       </div>
 
       <div className="actions">
-        <form action={rebuildPlan}><button className="btn quiet" type="submit">Refaire le plan à partir d’aujourd’hui</button></form>
-        <form action={logout}><button className="btn quiet" type="submit">Se déconnecter</button></form>
+        <button className="btn quiet" type="button" onClick={coach.sync} disabled={coach.syncing}>{coach.syncing ? 'Synchronisation…' : 'Synchroniser maintenant'}</button>
+        <button className="btn quiet" type="button" onClick={coach.rebuildPlan}>Refaire le plan à partir d’aujourd’hui</button>
+        <button className="btn quiet" type="button" onClick={() => { if (confirm('Effacer le plan et les clés de ce téléphone ?')) coach.eraseAll(); }}>Tout effacer</button>
       </div>
     </>
   );
