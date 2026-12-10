@@ -4,7 +4,7 @@ Dernière mise à jour : 10 décembre 2026.
 
 ## Où on en est
 
-**Phase actuelle : prototype terminé. La vraie appli n'est pas commencée.**
+**Phase actuelle : moteur de règles porté en TypeScript et testé. Le squelette de la vraie appli (Next.js + Supabase) n'est pas commencé.**
 
 Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https://claude.ai/artifact/7MHZkMj6fv5GFpwKi3n6fK
 
@@ -24,6 +24,24 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 7 bis. **Menus modernisés** (retour de l'utilisateur sur iPhone) : contrôles segmentés iOS (distance, séances, durée, ambition…), liste avec coche façon Réglages (blessures, douleur, séance à décaler), 7 pastilles rondes pour les jours. La barre d'étapes du questionnaire passe en blanc. La page ne se dessine plus sous la barre de l'appli Claude.
 7 ter. **Épuration** (demande de l'utilisateur : trop de texte) : phrases d'explication retirées ou raccourcies sur tous les écrans, chiffres seuls dans les tuiles de forme, légende du plan repliée, « km faits / prévus » remplacé par « 8,6 / 27 km ». La mention « données simulées » reste visible.
 8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
+9. **Glossaire** (10 décembre) : `CONTEXT.md` fixe le vocabulaire du domaine (coureur, objectif, VDOT, allures, phase, semaine allégée, séance intense, forme du jour, adaptation, bilan, garde-fou…).
+10. **Moteur de règles en TypeScript** (10 décembre) : `src/engine/`, sans DOM ni réseau, 84 tests Vitest (`npm test`), vérifiés aussi par GitHub Actions.
+    - Allures et temps prédits vérifiés contre les tables publiées de Daniels (VDOT 40, 50, 60).
+    - `checkPlan` vérifie un plan contre les garde-fous 1 à 3 et la règle 80/20 : c'est la porte par laquelle devra passer toute proposition de l'IA. Les règles précises sont dans `SPEC.md` §3.8.
+    - Un test génère 1 536 plans (4 distances, 3 à 6 séances, jours et volumes variés) et vérifie qu'aucun n'enfreint un garde-fou.
+    - **Défauts du moteur du prototype trouvés par ces tests et corrigés dans la version TypeScript** :
+      - les garde-fous de volume étaient vérifiés sur une cible théorique, pas sur les séances prescrites : 1 plan sur 2 dépassait +10 % en réel, et des semaines « allégées » ne l'étaient pas (ex. 29,6 km après 30,5 km) ;
+      - la règle 80/20 était dépassée dans la plupart des plans (jusqu'à 36 % d'intensité) ;
+      - une séance de qualité pouvait tomber la veille de la course, et rien ne vérifiait le passage du dimanche au lundi ;
+      - un footing pouvait être plus long que la sortie longue (14,6 km contre 10 km) ou dépasser la durée maximale choisie ;
+      - la douleur ne donnait pas le conseil de consulter (garde-fou 4) ; une nuit de 6,999 h s'affichait « 6 h 60 » ; une séance écourtée faisait planter le bilan.
+11. **Règles confrontées aux études** (10 décembre, à la demande de l'utilisateur) : `docs/fondements-entrainement.md` donne pour chaque règle les sources et le niveau de preuve. Changements dans le moteur :
+    - **garde-fou 6 ajouté** : aucune sortie plus longue de 10 % que la plus longue des 30 derniers jours (Frandsen et al., BJSM 2025, 5 205 coureurs). Le plan a besoin de la plus longue sortie récente du coureur en entrée ;
+    - **affûtage** de 2 semaines pour toutes les distances, volume −40 % puis −60 %, intensité et fréquence gardées (Bosquet et al., 2007) ;
+    - **HRV** en logarithme, avec la moyenne glissante sur 7 jours (Kiviniemi 2007, recommandations AIS 2023) ;
+    - **ratio de charge 7 j / 28 j retiré** du verdict (contesté : Impellizzeri 2020-2021) ;
+    - limites de Daniels : seuil ≤ 10 % et fractionné ≤ 8 % du volume de la semaine, sortie longue ≤ 150 min ;
+    - la règle des +10 % par semaine est gardée mais présentée comme convention : les études ne montrent pas d'effet net.
 
 ## Décisions clés (le détail est dans SPEC.md)
 
@@ -35,8 +53,10 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Points connus à reprendre
 
-- Garde-fou « +10 % de volume max » : le moteur le compte par rapport à la **dernière semaine de charge**. Les semaines allégées ne comptent pas, donc la semaine qui suit une semaine allégée remonte au niveau d'avant. C'est à faire valider par l'utilisateur.
-- Le moteur n'a pas encore de tests automatisés. Seul un script manuel a servi à le vérifier.
+- Le gain de VDOT par semaine qui sert à proposer l'objectif est une estimation sans source : à recaler sur les vraies données du coureur.
+- Garde-fou « +10 % de volume max » : comparé à la **dernière semaine de charge** (les semaines allégées ne comptent pas). Décision par défaut prise par le coach, l'utilisateur ne souhaitant pas trancher ce point technique ; modifiable (voir `SPEC.md` §3.8).
+- Le prototype (`prototype/engine.js`) garde l'ancien moteur, avec les défauts listés plus haut. À décider : reporter les corrections dans le prototype, ou attendre la vraie appli.
+- Avec 3 séances par semaine et peu de volume au départ, les plans montent lentement : le moteur préfère rester sous la cible que dépasser un garde-fou.
 - Le prototype garde son état dans le `localStorage` du navigateur. La vraie appli utilisera Supabase.
 - Dettes de style relevées par l'auteur du DESIGN.md :
   - les dettes de l'ancien style (`.seg` en double usage, tailles de titres dans `app.js`) ont été réglées par la refonte ;
@@ -52,8 +72,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
    - générer une clé API intervals.icu ;
    - générer une clé API Gemini gratuite sur Google AI Studio.
 2. **Côté code** :
-   - `domain-modeling` : écrire `CONTEXT.md` (séance, phase, VDOT, garde-fou…) ;
-   - porter `engine.js` en TypeScript avec des tests (`tdd`) ;
-   - créer le squelette Next.js + Supabase ;
+   - ~~écrire `CONTEXT.md`~~ (fait) ; ~~porter le moteur en TypeScript avec des tests~~ (fait) ;
+   - créer le squelette Next.js + Supabase, qui importe `src/engine/` ;
    - brancher intervals.icu, puis Gemini ;
    - finir par une revue de sécurité (`security-review`).

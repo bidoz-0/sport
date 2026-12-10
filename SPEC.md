@@ -63,6 +63,22 @@ construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
 3. **Jamais deux séances intenses d'affilée.**
 4. Douleur signalée → séance remplacée par repos ou footing facile ; conseil de consulter si ça persiste.
 5. HRV ou sommeil très mauvais → intensité du jour annulée.
+6. **Aucune sortie plus longue de +10 %** que la plus longue des 30 derniers jours (ajouté le 10/12/2026 : c'est la règle la mieux appuyée par les études pour limiter les blessures).
+
+Chaque règle est confrontée aux études dans [`docs/fondements-entrainement.md`](docs/fondements-entrainement.md), avec son niveau de preuve (bien établie, soutenue en partie, convention).
+
+Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardrails.test.ts`, `readiness.test.ts`, `adapt.test.ts`) :
+- Les volumes se comptent sur les **séances réellement prescrites** (somme des km), pas sur une cible théorique. La course de l'objectif n'est pas comptée.
+- Règle 1 : chaque semaine de charge fait au plus +10 % de la **dernière semaine de charge** ; la première semaine se compare au volume actuel du coureur. Décision par défaut (10/12/2026), modifiable : la semaine qui suit une semaine allégée peut donc remonter au niveau d'avant l'allègement, comme le font les plans classiques. Convention de prudence : les études ne montrent pas d'effet net de cette règle.
+- Règle 2 : au plus 3 semaines de charge d'affilée ; une semaine allégée fait au plus 90 % de la dernière semaine de charge (le moteur vise 80 %) ; une semaine d'affûtage n'en dépasse jamais le volume.
+- Règle 3 : jamais deux séances intenses (qualité ou course) deux jours de suite, y compris du dimanche au lundi suivant. Vaut aussi quand le coureur déplace une séance.
+- Règle 4 : douleur → repos, avec le conseil de consulter si elle dure. Plus prudent que ce que les études imposent pour certaines douleurs (tendinopathie), voulu puisque l'appli ne pose pas de diagnostic.
+- Règle 5 : l'HRV se compare en logarithme (lnRMSSD) à la normale des 28 jours précédents, à partir de 7 jours d'historique. Nuit à plus de 2 écarts-types sous la normale, ou nuit de moins de 5 h → repos. Nuit à plus de 1 écart-type sous la normale (Kiviniemi 2007), moyenne des 7 derniers jours à plus de 0,5 écart-type sous la normale (AIS 2023), ou nuit de moins de 6 h 20 → plus aucune minute d'intensité. La charge des 7 derniers jours rapportée aux 28 derniers est affichée mais ne change pas le verdict (ratio contesté).
+- Règle 6 : chaque sortie fait au plus 110 % de la plus longue des 30 jours qui précèdent ; au départ, on se compare à la plus longue sortie récente du coureur. La course de l'objectif est exclue (Frandsen et al. 2025).
+- 80/20 : au plus 20 % du temps de course d'une semaine au-dessus de l'allure facile (semaine de course exceptée).
+- Affûtage : 2 semaines pour toutes les distances, volume à 60 % puis 40 % de la dernière semaine de charge, une séance de qualité chaque semaine, même nombre de jours de course (Bosquet et al. 2007).
+- Limites de Daniels : répétitions au seuil ≤ 10 % du volume de la semaine, au fractionné ≤ 8 % ; sortie longue ≤ 30 % du volume et ≤ 150 min.
+- Un footing ne dépasse ni la sortie longue de la semaine ni la durée maximale d'une séance.
 
 ## 4. Cerveau
 

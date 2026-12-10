@@ -16,13 +16,16 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 - `PRODUCT.md` : la fiche produit lue par le skill impeccable (utilisateur, ton, contraintes).
 - `DESIGN.md` et `.impeccable/design.json` : le système visuel : le style standard des applis de sport, au niveau de Strava et Garmin Connect (tokens, règles, composants).
 - `docs/brief-prototype.md` : le brief UX des écrans.
-- `prototype/` : le prototype publié sur claude.ai. `engine.js` est le moteur de règles, sans DOM, à reprendre tel quel dans la vraie appli.
+- `CONTEXT.md` : le glossaire du domaine (séance, phase, VDOT, garde-fou…). Les noms dans le code et les tests suivent ce vocabulaire.
+- `src/engine/` : le moteur de règles en TypeScript, sans DOM ni réseau, avec ses tests (`npm test`). **C'est la référence** pour la vraie appli.
+- `prototype/` : le prototype publié sur claude.ai. Son `engine.js` est l'ancienne version du moteur ; le moteur TypeScript l'a corrigé sur plusieurs garde-fous (voir `ETAT-DU-PROJET.md`).
 
 ## Règles du projet
 
 - **Langue** : on parle français avec l'utilisateur. Interface en français, km, min/km, tutoiement. Le ton du coach est technique et neutre : chiffres d'abord, pas de flatterie.
 - **Budget 0 €** : uniquement des offres gratuites (Vercel, Supabase, API Gemini gratuite, intervals.icu).
-- **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 5 garde-fous sont listés dans `SPEC.md` §3.8.
+- **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 6 garde-fous sont listés dans `SPEC.md` §3.8.
+- **Règles d'entraînement fondées sur les études** : toute règle du moteur est confrontée à la littérature dans `docs/fondements-entrainement.md`, avec son niveau de preuve. Une nouvelle règle y est ajoutée avec ses sources. L'utilisateur n'est pas coach : on décide sur la base des études et on documente, sans lui demander de trancher.
 - **Interface** : tout travail visuel passe par le skill `impeccable`. L'orange est réservé à l'effort, à l'action principale de l'écran et à l'onglet actif (voir `DESIGN.md`).
 - **Moteur de règles** : on le code et on le modifie tests d'abord (skill `tdd`). Une erreur dans les allures ou les garde-fous fait mal courir l'utilisateur.
 - **Données** : dans le prototype, tout est simulé et doit être affiché comme tel. Ne jamais inventer de résultats ni de témoignages.
