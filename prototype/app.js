@@ -141,10 +141,9 @@ function legend(s) {
 }
 function topbar() {
   const t = S.lastSync ? hhmm(new Date(S.lastSync)) : '—';
-  return '<header class="topbar"><div class="brand">Allure</div>' +
-    '<button class="sync' + (S.syncing ? ' busy' : '') + (S.syncErr ? ' err' : '') + '" data-act="sync" aria-label="Synchroniser, dernière synchro ' + t + '">' + ico('sync') + (S.syncing ? 'Synchro…' : S.syncErr ? 'Échec' : '<b class="num">' + t + '</b>') + '</button>' +
-    '<button class="icon-btn" data-act="demo" aria-label="Panneau démo">' + ico('flask') + '</button></header>' +
-    '<p class="sim">Données simulées · coureur fictif</p>';
+  return '<header class="topbar"><div class="brand">Allure<small>données simulées</small></div>' +
+    '<button class="sync' + (S.syncing ? ' busy' : '') + (S.syncErr ? ' err' : '') + '" data-act="sync" aria-label="Synchroniser, dernière synchro ' + t + '">' + ico('sync') + (S.syncing ? 'Synchro…' : S.syncErr ? 'Échec, réessayer' : 'Synchro <b class="num">' + t + '</b>') + '</button>' +
+    '<button class="icon-btn" data-act="demo" aria-label="Panneau démo">' + ico('flask') + '</button></header>';
 }
 function tabbar() {
   const tabs = [['today', 'Aujourd’hui', 'today'], ['plan', 'Plan', 'plan'], ['coach', 'Coach', 'coach'], ['prog', 'Progression', 'prog']];
@@ -166,13 +165,13 @@ function vToday() {
   if (change) {
     h += '<div class="changed"><h3>Séance modifiée ce matin</h3><div class="swap"><s>' + esc(change.before.title) + '</s>' + ico('arrow') + '<span>' + esc(change.after.title) + '</span></div>' + (change.reason.replace(r.reason, '').trim() ? '<p>' + esc(change.reason.replace(r.reason, '').trim()) + '</p>' : '') + '</div>';
   }
-  h += '<p class="today-head">' + esc(cap(frDate(iso))) + (w ? ' · ' + esc(phase) + ', semaine ' + (w.index + 1) + ' sur ' + S.plan.weeks.length : '') + '</p>';
+  const when = '<p class="today-head">' + esc(cap(frDate(iso))) + (w ? ' · ' + esc(phase) + ', semaine ' + (w.index + 1) + ' sur ' + S.plan.weeks.length : '') + '</p>';
   const s = session;
   if (!s || s.type === 'rest') {
-    h += '<h1 class="session-title">Repos</h1><p class="pace-caption">' + (change ? 'Récupération : c’est là que la forme revient. ' : 'Pas de course prévue. ') + esc(nextSessionText()) + '</p>' + track(null);
+    h += '<h1 class="session-title">Repos</h1>' + when + '<p class="pace-caption">' + (change ? 'Récupération : c’est là que la forme revient. ' : 'Pas de course prévue. ') + esc(nextSessionText()) + '</p>' + track(null);
   } else {
     const kp = keyPace(s);
-    h += '<h1 class="session-title">' + esc(s.title) + '</h1>';
+    h += '<h1 class="session-title">' + esc(s.title) + '</h1>' + when;
     h += '<div class="pace-hero' + (kp.hard ? ' intense' : '') + '"><span class="num">' + kp.text + '</span><span class="unit">/km</span></div>';
     h += '<p class="pace-caption">' + (kp.hard ? 'Allure <b>' + KIND_LABEL[kp.kind] + '</b> pour les blocs rouges, le reste en facile ' + paceTxt(pacesNow().E) : 'Allure facile : tu dois pouvoir parler en courant') + '</p>';
     h += track(s, 1, { draw: true }) + legend(s);
@@ -202,11 +201,13 @@ function lanes(weeks, todayWeek, compact) {
   let h = '<div class="days" aria-hidden="true"><span></span>' + DAY_LETTER.map((l, i) => '<span' + (weeks[0].index === todayWeek && i === td ? ' class="today"' : '') + '>' + l + '</span>').join('') + '</div><div class="lanes">';
   weeks.forEach(w => {
     h += '<div class="lane"><span class="no" aria-label="Semaine ' + (w.index + 1) + '">' + (w.index - weeks[0].index + 1) + '</span>';
-    w.sessions.forEach(s => {
-      const adapted = s.date === ti && todayInfo().change;
+    const maxMin = Math.max(...w.sessions.map(x => x.min), 1);
+    w.sessions.forEach(s0 => {
+      const ch = s0.date === ti && !S.done[s0.id] ? todayInfo().change : null, adapted = !!ch;
+      const s = ch ? Object.assign({}, ch.after, { id: s0.id, date: s0.date }) : s0;
       const cls = ['slot', s.absent ? 'rest' : s.type, s.date === ti ? 'is-today' : '', S.done[s.id] ? 'done' : '', S.selDay === s.id && !compact ? 'sel' : '', adapted ? 'adapted' : ''].join(' ');
       const label = cap(frDate(s.date, { weekday: 'long', day: 'numeric' })) + ' : ' + s.title + (S.done[s.id] ? ', faite' : '');
-      h += '<button class="' + cls + '" data-slot="' + s.id + '" aria-label="' + esc(label) + '"><span class="seg"></span><b>' + CODE(s) + '</b><small>' + (s.km ? Math.round(s.km) : '') + '</small></button>';
+      h += '<button class="' + cls + '" data-slot="' + s.id + '" aria-label="' + esc(label) + '"><span class="seg" style="width:' + (s.min ? Math.max(30, Math.round(s.min / maxMin * 100)) : 0) + '%"></span><b>' + (CODE(s) || (adapted ? 'R' : '')) + '</b><small>' + (s.km ? Math.round(s.km) : '') + '</small></button>';
     });
     h += '</div>';
   });
@@ -240,7 +241,7 @@ function vPlan() {
 }
 function detail(s) {
   const d = S.done[s.id];
-  let h = '<div class="detail"><p class="muted small">' + esc(cap(frDate(s.date))) + '</p><h3 style="font-size:20px;margin-top:2px">' + esc(s.title) + '</h3>';
+  let h = '<div class="detail"><h3 style="font-size:20px">' + esc(s.title) + '</h3><p class="muted small" style="margin-top:2px">' + esc(cap(frDate(s.date))) + '</p>';
   if (!s.blocks.length) return h + '<p class="muted" style="margin-top:6px">' + (s.absent ? 'Absence signalée au coach.' : 'Récupération : c’est là que tu progresses.') + '</p></div>';
   h += track(s, 1, { small: true }) + legend(s);
   h += '<div class="facts"><span><b class="num">' + km1(s.km) + '</b>km</span><span><b class="num">' + Math.round(s.min) + '</b>min</span></div><div class="row">';
@@ -254,8 +255,8 @@ function vReview() {
   const d = S.done[S.reviewId]; if (!d) { S.view = 'today'; return vToday(); }
   const s = d.session, rv = E.review(s, d.actual);
   let h = '<div class="subbar"><button class="icon-btn" data-act="back" aria-label="Retour">' + ico('back') + '</button><h1>Bilan</h1></div>';
-  h += '<p class="muted">' + esc(cap(frDate(d.at))) + '</p><h2 style="font-size:26px;margin-top:2px">' + esc(s.title) + '</h2>';
-  h += '<dl class="stats"><div><dt>Distance</dt><dd>' + km1(d.actual.km) + '</dd></div><div><dt>Durée</dt><dd>' + Math.round(d.actual.min) + '′</dd></div><div><dt>Allure</dt><dd>' + E.fmtPace(d.actual.avgPace) + '</dd></div><div><dt>FC moy.</dt><dd>' + d.actual.avgHr + '</dd></div></dl>';
+  h += '<h2 style="font-size:26px">' + esc(s.title) + '</h2><p class="muted" style="margin-top:2px">' + esc(cap(frDate(d.at))) + '</p>';
+  h += '<dl class="stats"><div><dt>Distance</dt><dd>' + km1(d.actual.km) + '<small> km</small></dd></div><div><dt>Durée</dt><dd>' + Math.round(d.actual.min) + '′</dd></div><div><dt>Allure</dt><dd>' + E.fmtPace(d.actual.avgPace) + '<small> /km</small></dd></div><div><dt>FC moy.</dt><dd>' + d.actual.avgHr + '<small> bpm</small></dd></div></dl>';
   h += track(s, 1, { small: true });
   const grp = rv.rows.filter(r => r.plan.kind !== 'REC');
   h += '<section class="section"><h2>Prévu et réalisé</h2><table><thead><tr><th>Bloc</th><th class="r">Visé</th><th class="r">Réalisé</th></tr></thead><tbody>' +
@@ -314,7 +315,7 @@ function applyPain(f) {
     else if (s.type === 'quality' || s.type === 'long') { const e = E.SESSIONS.easy(p, Math.min(s.km, 6)); changes.push(s.short + ' → footing ' + Math.round(E.sessionMin(e)) + '′'); Object.assign(s, e, { km: E.sessionKm(e), min: E.sessionMin(e), key: undefined, adapted: true }); }
   });
   if (lvl >= 1) S.history.days.at(-1).pain = true;
-  const advice = lvl === 2 ? 'Tu boites : arrêt de la course. Si ça ne passe pas en 2 à 3 jours, consulte un médecin ou un kiné.' : lvl === 1 ? 'Gêne en courant : 2 jours sans course, puis reprise en footing si la douleur a disparu. Si elle persiste plus de 3 jours, consulte.' : 'Gêne légère : plus d’intensité cette semaine, footings courts seulement. Signale-moi si ça empire.';
+  const advice = lvl === 2 ? 'Tu boites : arrêt de la course. Si ça ne passe pas en 2 à 3 jours, consulte un médecin ou un kiné.' : lvl === 1 ? 'Gêne en courant : 2 jours sans course, puis reprise en footing si la douleur a disparu. Si elle persiste plus de 3 jours, consulte.' : 'Gêne légère : pas d’intensité cette semaine, footings courts seulement. Signale-moi si ça empire.';
   S.chat.push({ who: 'coach', text: advice, change: changes.length ? 'Plan modifié : ' + changes.join(' · ') : 'Pas de séance à modifier.', sim: false });
 }
 function toRest(s) { Object.assign(s, { type: 'rest', title: 'Repos', short: 'Repos', blocks: [], km: 0, min: 0, key: undefined }); }
@@ -357,15 +358,16 @@ function vProg() {
   const wks = 8, hist = [];
   for (let i = wks; i >= 1; i--) hist.push(S.vdotNow - (i * 0.17) + Math.sin(i) * 0.12);
   let h = topbar() + '<h1>Progression</h1>';
-  h += '<div class="finding" style="margin-top:10px"><span class="num">' + E.fmtTime(now) + '</span><span class="arrow">' + ico('arrow') + '</span><span class="num" style="color:var(--brick-ink)">' + E.fmtTime(g.time) + '</span></div>';
+  h += '<div class="finding" style="margin-top:10px"><span class="num">' + E.fmtTime(now) + '</span><span class="arrow">' + ico('arrow') + '</span><span class="num goal">' + E.fmtTime(g.time) + '</span></div>';
   h += '<p class="muted">Temps projeté aujourd’hui sur ' + d.label + ', et ta cible. Écart : ' + E.fmtTime(now - g.time) + ' à gagner en ' + g.weeks + ' semaines.</p>';
   h += '<section class="section"><h2>VDOT</h2><p class="muted small">Ton niveau aérobie estimé, d’où découlent toutes tes allures.</p><div class="fig" id="vdotfig" data-hist="' + hist.map(x => x.toFixed(2)).join(',') + '"><svg></svg></div>' +
     '<div class="keyline"><span><i></i>8 dernières semaines</span><span><i class="dash"></i>trajectoire vers la cible</span></div></section>';
   const pastKm = []; const t = E.parseIso(todayIso());
   for (let i = 8; i >= 1; i--) { const a = E.iso(E.addDays(t, -i * 7)), b = E.iso(E.addDays(t, -(i - 1) * 7)); pastKm.push(S.history.runs.filter(r => r.date >= a && r.date < b).reduce((x, r) => x + r.km, 0)); }
   const wi = (weekOf(todayIso()) || { index: 0 }).index, planKm = S.plan.weeks.slice(wi, wi + 6).map(w => w.km), all = pastKm.concat(planKm), max = Math.max(...all);
-  h += '<section class="section"><h2>Volume hebdo</h2><div class="vols" style="--n:' + all.length + '" role="img" aria-label="Volume des 8 dernières semaines puis des 6 prochaines">' + all.map((k, i) => '<div class="' + (i >= pastKm.length ? (i === pastKm.length ? 'now' : 'plan') : '') + '" style="--h:' + Math.round(k / max * 100) + '%" title="' + Math.round(k) + ' km"></div>').join('') + '</div>' +
-    '<div class="vols-x"><span>il y a 8 sem.</span><span>cette semaine</span><span>+5 sem.</span></div><div class="keyline"><span><i class="box"></i>réalisé</span><span><i class="boxd"></i>prévu</span></div></section>';
+  const lastRace = S.plan.weeks.at(-1).index - wi + pastKm.length;
+  h += '<section class="section"><h2>Volume hebdo</h2><div class="vols" style="--n:' + all.length + '" role="img" aria-label="Volume des 8 dernières semaines puis des 6 prochaines">' + all.map((k, i) => '<div class="' + (i >= pastKm.length ? (i === pastKm.length ? 'now' : 'plan') : '') + '" style="--h:' + Math.round(k / max * 100) + '%">' + (i === pastKm.length || i === lastRace ? '<span class="vk">' + Math.round(k) + '</span>' : '') + '</div>').join('') + '</div>' +
+    '<div class="vols-x" style="--n:' + all.length + '"><span style="grid-column:1/5">il y a 8 sem.</span><span style="grid-column:' + (pastKm.length + 1) + '/span 3">cette sem.</span><span style="grid-column:' + (all.length - 2) + '/span 3;text-align:right">+5 sem.</span></div><div class="keyline"><span><i class="box"></i>réalisé</span><span><i class="boxd"></i>prévu (km)</span></div></section>';
   const p = E.paces(S.vdotNow);
   h += '<section class="section"><h2>Tes allures</h2><table><thead><tr><th>Allure</th><th>Sert à</th><th class="r">min/km</th></tr></thead><tbody>' +
     [['Facile', 'footings, sortie longue', paceTxt(p.E)], ['Marathon', 'fin de sortie longue', E.fmtPace(p.M)], ['Seuil', 'blocs de 6 à 20 min', E.fmtPace(p.T)], ['VMA', 'fractions de 2 à 5 min', E.fmtPace(p.I)], ['Vite', 'lignes droites', E.fmtPace(p.R)]]
@@ -382,10 +384,10 @@ function drawVdot() {
   for (let v = lo; v <= hi; v++) s += '<line x1="' + padL + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="rgba(238,241,245,.1)"/>' + (v % 2 === 0 ? '<text x="0" y="' + (y(v) + 4) + '" fill="#8691a6" font-size="13" font-family="Barlow Condensed">' + v + '</text>' : '');
   const pts = hist.concat([cur]).map((v, i) => x(i) + ',' + y(v)).join(' ');
   s += '<polyline points="' + pts + '" fill="none" stroke="#eef1f5" stroke-width="2.5" stroke-linejoin="round"/>';
-  s += '<line x1="' + x(n) + '" y1="' + y(cur) + '" x2="' + x(total) + '" y2="' + y(tgt) + '" stroke="#f27a58" stroke-width="2" stroke-dasharray="5 4"/>';
-  s += '<circle cx="' + x(n) + '" cy="' + y(cur) + '" r="4.5" fill="#eef1f5"/><circle cx="' + x(total) + '" cy="' + y(tgt) + '" r="4.5" fill="#f27a58"/>';
+  s += '<line x1="' + x(n) + '" y1="' + y(cur) + '" x2="' + x(total) + '" y2="' + y(tgt) + '" stroke="rgba(238,241,245,.55)" stroke-width="2" stroke-dasharray="5 4"/>';
+  s += '<circle cx="' + x(n) + '" cy="' + y(cur) + '" r="4.5" fill="#eef1f5"/><circle cx="' + x(total) + '" cy="' + y(tgt) + '" r="5" fill="#0a0f1c" stroke="#eef1f5" stroke-width="2"/>';
   s += '<text x="' + x(n) + '" y="' + (y(cur) - 10) + '" fill="#eef1f5" font-size="15" font-weight="700" font-family="Barlow Condensed" text-anchor="middle">' + cur.toFixed(1).replace('.', ',') + '</text>';
-  s += '<text x="' + (x(total) - 2) + '" y="' + (y(tgt) - 10) + '" fill="#f27a58" font-size="15" font-weight="700" font-family="Barlow Condensed" text-anchor="end">' + tgt.toFixed(1).replace('.', ',') + '</text>';
+  s += '<text x="' + (x(total) - 2) + '" y="' + (y(tgt) - 10) + '" fill="#eef1f5" font-size="15" font-weight="700" font-family="Barlow Condensed" text-anchor="end">' + tgt.toFixed(1).replace('.', ',') + '</text>';
   s += '<text x="' + x(n) + '" y="' + (H - 4) + '" fill="#8691a6" font-size="13" font-family="Barlow" text-anchor="middle">aujourd’hui</text><text x="' + (W - 8) + '" y="' + (H - 4) + '" fill="#8691a6" font-size="13" font-family="Barlow" text-anchor="end">objectif</text>';
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = s;
 }
@@ -418,7 +420,7 @@ function vOnboard() {
     h += '<div class="q"><label class="toggle"><span>Accès à une piste</span><input type="checkbox" data-check="track"' + (p.track ? ' checked' : '') + '></label><label class="toggle"><span>Des côtes près de chez toi</span><input type="checkbox" data-check="hills"' + (p.hills ? ' checked' : '') + '></label></div>';
   }
   const ok = st !== 2 || p.days.length === p.freq;
-  h += '<div class="flow-foot">' + (st > 1 ? '<button class="btn ghost" data-act="prev">Retour</button>' : '') + '<button class="btn" data-act="next"' + (ok ? '' : ' disabled') + '>' + (st === 4 ? 'Analyser mon niveau' : 'Continuer') + '</button></div>';
+  h += '<div class="flow-foot">' + (st > 1 ? '<button class="btn ghost" data-act="prev">Retour</button>' : '') + '<button class="btn" data-act="next"' + (ok ? '' : ' disabled') + '>' + (st === 4 ? 'Analyser' : 'Continuer') + '</button></div>';
   return h;
 }
 function q(label, ctl, hint) { return '<div class="q"><span class="ql">' + label + '</span>' + (hint ? '<span class="qh">' + esc(hint) + '</span>' : '') + ctl + '</div>'; }
