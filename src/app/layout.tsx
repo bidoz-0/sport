@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Allure',
   description: 'Coach de course à pied personnel.',
   manifest: `${base}/manifest.webmanifest`,
-  appleWebApp: { capable: true, title: 'Allure', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Allure', statusBarStyle: 'black' },
   robots: { index: false, follow: false },
   icons: { icon: `${base}/icon-192.png`, apple: `${base}/apple-touch-icon.png` },
 };

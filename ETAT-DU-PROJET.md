@@ -54,6 +54,8 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 - **Critique design de l'accueil (10/12/2026)** : 22/40, 20 constats (rapport : `.impeccable/critique/`). Corrigés : bouton « Démarrer la séance » + mode séance plein écran, structure de séance par bloc avec allures, textes secondaires à 15 px, légende des codes sur l'accueil, contraste du gris `--text-3` (AA), créneaux de la semaine cliquables vers Plan, pastille « Relier » / « Synchroniser », erreur de synchro en haut avec « Réessayer », date complète, raison toujours affichée, code mort supprimé. Non traités (choix) : carte « Prêt » compactée (F12), avis sous la barre d'onglets (F18, acceptable), km faits de la semaine (F19, donnée absente).
 
+- **11/12/2026 (iPhone)** : barre d'état iOS passée de `black-translucent` à `black` (le haut des écrans n'est plus flou ni recouvert), écran à hauteur pleine sans rebond. Réglages affiche « Version de l'appli » : date et heure (Paris) de la mise en ligne + n° de commit, pour vérifier que l'appli est à jour. À tester : retirer puis ré-ajouter l'appli à l'écran d'accueil (le style de barre d'état est lu à l'installation).
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.

@@ -12,6 +12,15 @@ const Row = ({ what, state, label, why }: { what: string; state: State; label: s
   </div>
 );
 
+/** Date et heure (Paris) de la mise en ligne de cette version. */
+function buildLabel() {
+  const t = process.env.NEXT_PUBLIC_BUILD_TIME;
+  if (!t) return 'inconnue';
+  const d = new Date(t).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(' ', ' à ');
+  const sha = process.env.NEXT_PUBLIC_BUILD_SHA;
+  return d + (sha ? ' · ' + sha : '');
+}
+
 export default function SettingsPage() {
   const coach = useCoach();
   const s = coach.settings;
@@ -62,6 +71,12 @@ export default function SettingsPage() {
       <div className="rows">
         <Row what="Données du plan" state={coach.state.simulated ? 'todo' : 'on'} label={coach.state.simulated ? 'Coureur fictif' : 'Tes données'}
           why={'Plan créé le ' + coach.state.createdAt.split('-').reverse().join('/') + '.'} />
+      </div>
+
+      <h2 className="group-title">Version de l’appli</h2>
+      <div className="rows">
+        <Row what="Mise en ligne" state="on" label={buildLabel()}
+          why="Si cette date n’est pas la dernière attendue, ferme complètement l’appli et rouvre-la." />
       </div>
 
       <div className="actions">
