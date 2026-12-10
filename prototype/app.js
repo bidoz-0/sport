@@ -221,7 +221,7 @@ function vPlan() {
   let h = topbar();
   h += '<h1>Plan</h1><div class="goalline"><span class="num">' + E.fmtTime(g.time) + '</span> <span class="muted">sur ' + E.DIST[g.distance].label + ', ' + esc(frDate(end.date, { weekday: 'long', day: 'numeric', month: 'long' })) + '</span></div>';
   let acc = 0;
-  h += '<div class="phases">' + S.plan.phases.map(p => { const st = wi >= acc + p.weeks ? 'done' : wi >= acc ? 'on' : ''; acc += p.weeks; return '<div class="' + st + '" style="--w:' + p.weeks + '"><div class="bar"></div><span>' + p.label + ' · ' + p.weeks + ' sem.</span></div>'; }).join('') + '</div>';
+  h += '<div class="phases">' + S.plan.phases.map(p => { const st = wi >= acc + p.weeks ? 'done' : wi >= acc ? 'on' : ''; acc += p.weeks; return '<div class="' + st + '" style="--w:' + p.weeks + '"><div class="bar"></div><span>' + p.label + ' · ' + p.weeks + '</span></div>'; }).join('') + '</div>';
   h += '<p class="here">Tu es en semaine ' + (wi + 1) + ' sur ' + S.plan.weeks.length + '. Prochaine replanification lundi.</p>';
   const two = S.plan.weeks.slice(wi, wi + 2);
   h += '<section class="section"><h2>Les deux semaines à venir</h2>' + lanes(two, wi) +
@@ -260,8 +260,8 @@ function vReview() {
   h += track(s, 1, { small: true });
   const grp = rv.rows.filter(r => r.plan.kind !== 'REC');
   h += '<section class="section"><h2>Prévu et réalisé</h2><table><thead><tr><th>Bloc</th><th class="r">Visé</th><th class="r">Réalisé</th></tr></thead><tbody>' +
-    grp.map(r => '<tr><td>' + esc(r.plan.kind === 'E' ? r.plan.label : KIND_LABEL[r.plan.kind] + ' ' + r.plan.label) + '</td><td class="r">' + (r.plan.pace ? paceTxt(r.plan.pace) : '—') + '</td><td class="r st-' + r.status + '">' + E.fmtPace(r.act.pace) + '</td></tr>').join('') + '</tbody></table>' +
-    '<div class="keyline"><span class="st-ok">vert : dans la fourchette</span><span class="st-fast">rouge : trop vite</span><span class="st-slow">ambre : trop lent</span></div></section>';
+    grp.map(r => '<tr><td>' + esc(r.plan.kind === 'E' ? r.plan.label : KIND_LABEL[r.plan.kind] + ' ' + r.plan.label) + '</td><td class="r">' + (r.plan.pace ? paceTxt(r.plan.pace) : '—') + '</td><td class="r st-' + r.status + '">' + E.fmtPace(r.act.pace) + (r.status !== 'ok' ? '<small>' + (r.status === 'fast' ? 'trop vite' : 'trop lent') + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' +
+    '<div class="keyline"><span class="st-ok">vert : dans la fourchette</span><span>ambre : hors fourchette, l’écart est écrit dessous</span></div></section>';
   h += '<section class="section"><h2>Zones cardio</h2><div class="zones">' + rv.zones.map((z, i) => '<div class="zone' + (i >= 3 ? ' hi' : '') + '"><span class="z">Z' + (i + 1) + '</span><span class="bar"><i style="--w:' + Math.round(z * 100) + '%"></i></span><span class="p">' + Math.round(z * 100) + ' %</span></div>').join('') + '</div></section>';
   h += '<section class="section"><h2>Le coach</h2><ul class="coachsays">' + rv.lines.map(l => '<li>' + esc(l) + '</li>').join('') + '<li><b>' + esc(rv.impact) + '</b></li></ul><p class="simnote">' + ico('flask') + 'Texte simulé : rédigé par Gemini dans la vraie appli.</p></section>';
   h += '<section class="section"><h2>Ton ressenti</h2><p class="muted small" style="margin-bottom:10px">Effort perçu sur toute la séance.</p><div class="feel" role="group" aria-label="Effort de 1 à 10">' +
@@ -367,7 +367,7 @@ function vProg() {
   const wi = (weekOf(todayIso()) || { index: 0 }).index, planKm = S.plan.weeks.slice(wi, wi + 6).map(w => w.km), all = pastKm.concat(planKm), max = Math.max(...all);
   const lastRace = S.plan.weeks.at(-1).index - wi + pastKm.length;
   h += '<section class="section"><h2>Volume hebdo</h2><div class="vols" style="--n:' + all.length + '" role="img" aria-label="Volume des 8 dernières semaines puis des 6 prochaines">' + all.map((k, i) => '<div class="' + (i >= pastKm.length ? (i === pastKm.length ? 'now' : 'plan') : '') + '" style="--h:' + Math.round(k / max * 100) + '%">' + (i === pastKm.length || i === lastRace ? '<span class="vk">' + Math.round(k) + '</span>' : '') + '</div>').join('') + '</div>' +
-    '<div class="vols-x" style="--n:' + all.length + '"><span style="grid-column:1/5">il y a 8 sem.</span><span style="grid-column:' + (pastKm.length + 1) + '/span 3">cette sem.</span><span style="grid-column:' + (all.length - 2) + '/span 3;text-align:right">+5 sem.</span></div><div class="keyline"><span><i class="box"></i>réalisé</span><span><i class="boxd"></i>prévu (km)</span></div></section>';
+    '<div class="vols-x" style="--n:' + all.length + '"><span style="grid-column:1/5">−8 sem.</span><span style="grid-column:' + (pastKm.length + 1) + '/span 3">cette sem.</span><span style="grid-column:' + (all.length - 2) + '/span 3;text-align:right">+5 sem.</span></div><div class="keyline"><span><i class="box"></i>réalisé</span><span><i class="boxd"></i>prévu (km)</span></div></section>';
   const p = E.paces(S.vdotNow);
   h += '<section class="section"><h2>Tes allures</h2><table><thead><tr><th>Allure</th><th>Sert à</th><th class="r">min/km</th></tr></thead><tbody>' +
     [['Facile', 'footings, sortie longue', paceTxt(p.E)], ['Marathon', 'fin de sortie longue', E.fmtPace(p.M)], ['Seuil', 'blocs de 6 à 20 min', E.fmtPace(p.T)], ['VMA', 'fractions de 2 à 5 min', E.fmtPace(p.I)], ['Vite', 'lignes droites', E.fmtPace(p.R)]]

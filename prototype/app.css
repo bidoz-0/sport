@@ -47,6 +47,7 @@ p { margin: 0; }
 /* ---------- Coque ---------- */
 .screen { max-width: 520px; margin: 0 auto; padding: calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 96px); }
 .screen.flow { padding-bottom: calc(var(--safe-b) + 24px); }
+.topbar + h1 { margin-top: 14px; }
 .topbar { display: flex; align-items: center; gap: 8px; min-height: 52px; }
 .brand { font: 700 26px/1 var(--num); margin-right: auto; display: flex; align-items: center; gap: 10px; }
 .brand::before { content: "1"; display: grid; place-items: center; width: 24px; height: 28px; border-left: 2px solid var(--line); border-right: 2px solid var(--line); background: var(--brick); color: var(--line); font: 700 17px/1 var(--num); }
@@ -103,7 +104,7 @@ p { margin: 0; }
 .track::before { content: attr(data-lane); position: absolute; left: 0; top: 0; bottom: 0; width: 30px; display: grid; place-items: center; font: 700 22px/1 var(--num); color: var(--line); border-right: 2px solid var(--line); }
 .track .b { flex-grow: var(--g); flex-basis: 0; position: relative; border-right: 1px solid var(--line-soft); }
 .track .b:last-child { border-right: 0; }
-.track .b.E { background: transparent; }
+.track .b.E { background: rgba(238, 241, 245, .1); }
 .track .b.REC { background: repeating-linear-gradient(90deg, transparent 0 3px, rgba(238, 241, 245, .07) 3px 4px); }
 .track .b.T, .track .b.M { background: var(--brick); }
 .track .b.I, .track .b.R { background: var(--brick); box-shadow: inset 0 -6px 0 rgba(255, 255, 255, .22); }
@@ -147,7 +148,7 @@ p { margin: 0; }
 .goalline { margin-top: 6px; }
 .goalline .num { font-weight: 700; font-size: 44px; line-height: 1; }
 .phases { display: flex; gap: 3px; margin-top: 16px; }
-.phases div { flex-grow: var(--w); flex-basis: 0; min-width: 70px; }
+.phases div { flex-grow: var(--w); flex-basis: 0; min-width: 76px; }
 .phases .bar { height: 8px; background: var(--asphalt-3); }
 .phases .on .bar { background: var(--line); }
 .phases .done .bar { background: var(--line-mid); }
@@ -197,8 +198,8 @@ th { text-align: left; font-weight: 400; color: var(--ink-2); font-size: 13px; p
 td { padding: 9px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
 th.r, td.r { text-align: right; }
 td.r { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: 17px; white-space: nowrap; }
-.st-fast { color: var(--line); text-decoration: underline wavy var(--amber); text-underline-offset: 4px; }
-.st-slow { color: var(--amber); }
+.st-fast, .st-slow { color: var(--amber); }
+td.r small { display: block; font: 400 13px var(--ui); color: var(--ink-2); }
 .st-ok { color: var(--grass); }
 
 /* ---------- Bilan ---------- */
@@ -266,6 +267,7 @@ textarea:focus, input:focus, select:focus { outline: none; border-color: var(--l
 .vols div.now { background: var(--line); }
 .vols .vk { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font: 700 15px/1 var(--num); }
 .keyline i.boxd { height: 10px; background: none; border: 1px dashed var(--line-mid); }
+.vols-x span { white-space: nowrap; }
 .vols-x { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); white-space: nowrap; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
 .keyline { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
 .keyline i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--line); }
