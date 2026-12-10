@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildPlan, phasesFor } from './plan';
 import { proposeGoal } from './goal';
 import { trainingPaces } from './vdot';
+import { current } from './test-helpers';
 import type { Questionnaire } from './types';
 
 const START = new Date(2026, 11, 9); // un mercredi
 const coureur: Questionnaire = { distance: '10k', experience: '3-5', freq: 4, days: [1, 3, 4, 6], longDay: 6, maxMin: 100 };
-const plan10k = () => buildPlan(coureur, proposeGoal(coureur, 45), 45, 25, START);
+const plan10k = () => buildPlan(coureur, proposeGoal(coureur, 45), 45, current(25), START);
 
 describe('Phases', () => {
   it('enchaîne Base, Développement, Affûtage et couvre toutes les semaines', () => {
@@ -16,10 +17,32 @@ describe('Phases', () => {
       expect(ph.reduce((a, p) => a + p.weeks, 0)).toBe(weeks);
     }
   });
-  it('affûte 2 semaines pour semi et marathon, 1 semaine pour 5 et 10 km', () => {
-    expect(phasesFor(14, 'semi').at(-1)!.weeks).toBe(2);
-    expect(phasesFor(18, 'marathon').at(-1)!.weeks).toBe(2);
-    expect(phasesFor(12, '10k').at(-1)!.weeks).toBe(1);
+  it('affûte 2 semaines quelle que soit la distance (Bosquet 2007)', () => {
+    for (const [weeks, distance] of [[10, '5k'], [12, '10k'], [14, 'semi'], [18, 'marathon']] as const)
+      expect(phasesFor(weeks, distance).at(-1)!.weeks).toBe(2);
+  });
+});
+
+describe('Affûtage (Bosquet 2007 : 2 semaines, volume −41 à −60 %, intensité et fréquence maintenues)', () => {
+  const p = buildPlan(coureur, proposeGoal(coureur, 45), 45, { weekKm: 30, longestRunKm: 11 }, START);
+  const taper = p.weeks.filter(w => w.taper);
+  const lastLoad = p.weeks.filter(w => !w.taper && !w.recovery).at(-1)!;
+  const training = (w: typeof lastLoad) => w.sessions.reduce((a, s) => a + (s.type === 'race' ? 0 : s.km), 0);
+
+  it('baisse le volume de 41 à 60 % en moyenne, de façon progressive', () => {
+    const [a, b] = taper.map(training) as [number, number];
+    const reduction = 1 - (a + b) / 2 / training(lastLoad);
+    expect(reduction).toBeGreaterThanOrEqual(0.41);
+    expect(reduction).toBeLessThanOrEqual(0.6);
+    expect(b).toBeLessThan(a);
+  });
+
+  it('garde une séance de qualité chaque semaine', () => {
+    for (const w of taper) expect(w.sessions.some(s => s.type === 'quality')).toBe(true);
+  });
+
+  it('garde le même nombre de jours de course', () => {
+    for (const w of taper) expect(w.sessions.filter(s => s.type !== 'rest').length).toBe(coureur.days.length);
   });
 });
 
@@ -46,7 +69,7 @@ describe('Plan', () => {
 
   it('finit par la course, le dimanche de la dernière semaine, au temps objectif', () => {
     const goal = proposeGoal(coureur, 45);
-    const p = buildPlan(coureur, goal, 45, 25, START);
+    const p = buildPlan(coureur, goal, 45, current(25), START);
     const race = p.weeks.at(-1)!.sessions[6]!;
     expect(race.type).toBe('race');
     const raceBlock = race.blocks.find(b => b.kind === 'RACE')!;
@@ -63,7 +86,7 @@ describe('Plan', () => {
 
   it('les allures montent par paliers de 4 semaines, sans dépasser le VDOT cible', () => {
     const goal = proposeGoal(coureur, 45);
-    const p = buildPlan(coureur, goal, 45, 25, START);
+    const p = buildPlan(coureur, goal, 45, current(25), START);
     const vd = p.weeks.map(w => w.vdot);
     vd.slice(1).forEach((v, i) => expect(v).toBeGreaterThanOrEqual(vd[i]!));
     expect(vd[0]).toBe(45);
@@ -83,14 +106,32 @@ describe('Plan', () => {
   it('aucune séance ne dépasse la durée maximale choisie (la course exceptée)', () => {
     for (const days of [[1, 3, 6], [1, 3, 4, 6], [0, 1, 2, 3, 4, 6]]) {
       const q = { ...coureur, distance: 'marathon' as const, maxMin: 90, days, freq: days.length };
-      const p = buildPlan(q, proposeGoal(q, 45), 45, 40, START);
+      const p = buildPlan(q, proposeGoal(q, 45), 45, current(40), START);
       for (const w of p.weeks) for (const s of w.sessions) if (s.type !== 'race') expect(s.min).toBeLessThanOrEqual(90);
     }
   });
 
+  it('limites de Daniels : seuil ≤ 10 % et fractionné ≤ 8 % du volume de la semaine (dès 40 km)', () => {
+    const q = { ...coureur, distance: 'semi' as const, freq: 5, days: [0, 1, 3, 4, 6] };
+    const p = buildPlan(q, proposeGoal(q, 45), 45, current(45), START);
+    const repKm = (w: (typeof p.weeks)[number], kind: 'T' | 'I') =>
+      w.sessions.flatMap(s => s.blocks).filter(b => b.kind === kind).reduce((a, b) => a + b.dur / (b.pace as number), 0);
+    for (const w of p.weeks.filter(w => w.km >= 40)) {
+      expect(repKm(w, 'T')).toBeLessThanOrEqual(w.km * 0.1 + 1e-9);
+      expect(repKm(w, 'I')).toBeLessThanOrEqual(w.km * 0.08 + 1e-9);
+    }
+  });
+
+  it('la sortie longue ne dépasse jamais 150 min (Daniels), même avec une durée maximale plus grande', () => {
+    const q = { ...coureur, distance: 'marathon' as const, maxMin: 240 };
+    const p = buildPlan(q, proposeGoal(q, 40), 40, current(90), START); // 30 % de 90 km ≈ 27 km ≈ 175 min
+    for (const w of p.weeks) for (const s of w.sessions) if (s.type === 'long') expect(s.min).toBeLessThanOrEqual(150);
+    expect(Math.max(...p.weeks.flatMap(w => w.sessions).filter(s => s.type === 'long').map(s => s.min))).toBeGreaterThan(140);
+  });
+
   it('un footing n’est jamais plus long que la sortie longue de la semaine', () => {
     const q = { ...coureur, distance: '5k' as const, freq: 3, days: [1, 3, 6] };
-    const p = buildPlan(q, proposeGoal(q, 45), 45, 25, START);
+    const p = buildPlan(q, proposeGoal(q, 45), 45, current(25), START);
     for (const w of p.weeks.slice(0, -1)) {
       const long = w.sessions.find(s => s.type === 'long')!;
       for (const s of w.sessions) if (s.type === 'easy') expect(s.km).toBeLessThanOrEqual(long.km);

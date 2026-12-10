@@ -89,8 +89,9 @@ export const SESSIONS = {
     };
   },
   long(p: TrainingPaces, km: number, phase: PhaseId, distance?: DistanceId): Session {
-    const dur = easyMinutes(p, km);
-    const withM = phase === 'dev' && (distance === 'semi' || distance === 'marathon') && dur >= 50;
+    const withM = phase === 'dev' && (distance === 'semi' || distance === 'marathon') && easyMinutes(p, km) >= 50;
+    // 20 min à allure M couvrent plus de distance que 20 min en facile : on le retire du facile.
+    const dur = easyMinutes(p, withM ? km - (20 / p.M - 20 / midPace(p.E)) : km);
     return {
       type: 'long', title: 'Sortie longue', short: 'SL ' + Math.round(km) + ' km',
       blocks: withM ? [block('E', dur - 20, 'Facile', p.E), block('M', 20, 'Allure marathon', p.M)] : [block('E', dur, 'Facile', p.E)],

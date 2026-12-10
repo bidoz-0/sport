@@ -25,7 +25,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 7 ter. **Épuration** (demande de l'utilisateur : trop de texte) : phrases d'explication retirées ou raccourcies sur tous les écrans, chiffres seuls dans les tuiles de forme, légende du plan repliée, « km faits / prévus » remplacé par « 8,6 / 27 km ». La mention « données simulées » reste visible.
 8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
 9. **Glossaire** (10 décembre) : `CONTEXT.md` fixe le vocabulaire du domaine (coureur, objectif, VDOT, allures, phase, semaine allégée, séance intense, forme du jour, adaptation, bilan, garde-fou…).
-10. **Moteur de règles en TypeScript** (10 décembre) : `src/engine/`, sans DOM ni réseau, 75 tests Vitest (`npm test`), vérifiés aussi par GitHub Actions.
+10. **Moteur de règles en TypeScript** (10 décembre) : `src/engine/`, sans DOM ni réseau, 86 tests Vitest (`npm test`), vérifiés aussi par GitHub Actions.
     - Allures et temps prédits vérifiés contre les tables publiées de Daniels (VDOT 40, 50, 60).
     - `checkPlan` vérifie un plan contre les garde-fous 1 à 3 et la règle 80/20 : c'est la porte par laquelle devra passer toute proposition de l'IA. Les règles précises sont dans `SPEC.md` §3.8.
     - Un test génère 1 536 plans (4 distances, 3 à 6 séances, jours et volumes variés) et vérifie qu'aucun n'enfreint un garde-fou.
@@ -35,6 +35,13 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
       - une séance de qualité pouvait tomber la veille de la course, et rien ne vérifiait le passage du dimanche au lundi ;
       - un footing pouvait être plus long que la sortie longue (14,6 km contre 10 km) ou dépasser la durée maximale choisie ;
       - la douleur ne donnait pas le conseil de consulter (garde-fou 4) ; une nuit de 6,999 h s'affichait « 6 h 60 » ; une séance écourtée faisait planter le bilan.
+11. **Règles confrontées aux études** (10 décembre, à la demande de l'utilisateur) : `docs/fondements-entrainement.md` donne pour chaque règle les sources et le niveau de preuve. Changements dans le moteur :
+    - **garde-fou 6 ajouté** : aucune sortie plus longue de 10 % que la plus longue des 30 derniers jours (Frandsen et al., BJSM 2025, 5 205 coureurs). Le plan a besoin de la plus longue sortie récente du coureur en entrée ;
+    - **affûtage** de 2 semaines pour toutes les distances, volume −40 % puis −60 %, intensité et fréquence gardées (Bosquet et al., 2007) ;
+    - **HRV** en logarithme, avec la moyenne glissante sur 7 jours (Kiviniemi 2007, recommandations AIS 2023) ;
+    - **ratio de charge 7 j / 28 j retiré** du verdict (contesté : Impellizzeri 2020-2021) ;
+    - limites de Daniels : seuil ≤ 10 % et fractionné ≤ 8 % du volume de la semaine, sortie longue ≤ 150 min ;
+    - la règle des +10 % par semaine est gardée mais présentée comme convention : les études ne montrent pas d'effet net.
 
 ## Décisions clés (le détail est dans SPEC.md)
 
@@ -46,6 +53,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Points connus à reprendre
 
+- Le gain de VDOT par semaine qui sert à proposer l'objectif est une estimation sans source : à recaler sur les vraies données du coureur.
 - Garde-fou « +10 % de volume max » : comparé à la **dernière semaine de charge** (les semaines allégées ne comptent pas). Décision par défaut prise par le coach, l'utilisateur ne souhaitant pas trancher ce point technique ; modifiable (voir `SPEC.md` §3.8).
 - Le prototype (`prototype/engine.js`) garde l'ancien moteur, avec les défauts listés plus haut. À décider : reporter les corrections dans le prototype, ou attendre la vraie appli.
 - Avec 3 séances par semaine et peu de volume au départ, les plans montent lentement : le moteur préfère rester sous la cible que dépasser un garde-fou.

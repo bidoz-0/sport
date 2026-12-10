@@ -4,11 +4,12 @@ import { buildPlan, type Plan } from './plan';
 import { proposeGoal } from './goal';
 import { hardMin } from './sessions';
 import { trainingPaces } from './vdot';
+import { current } from './test-helpers';
 import type { Readiness } from './readiness';
 import type { Questionnaire } from './types';
 
 const q: Questionnaire = { distance: '10k', experience: '3-5', freq: 4, days: [1, 3, 4, 6], longDay: 6, maxMin: 100 };
-const plan: Plan = buildPlan(q, proposeGoal(q, 45), 45, 30, new Date(2026, 11, 9));
+const plan: Plan = buildPlan(q, proposeGoal(q, 45), 45, current(30), new Date(2026, 11, 9));
 const p = trainingPaces(45);
 const week5 = plan.weeks[5]!; // développement : seuil mardi, fractionné jeudi, sortie longue dimanche
 const quality = week5.sessions.find(s => s.type === 'quality')!;
@@ -17,7 +18,7 @@ const easy = week5.sessions.find(s => s.type === 'easy')!;
 const race = plan.weeks.at(-1)!.sessions.find(s => s.type === 'race')!;
 
 const r = (verdict: Readiness['verdict'], cause?: Readiness['cause']): Readiness => ({
-  verdict, cause, reason: 'Raison.', hrv: 50, hrvMean: 60, hrvZ: -2.5, sleep: 7, sleep7: 7, ratio: 1, rhr: 50,
+  verdict, cause, reason: 'Raison.', hrv: 50, hrvMean: 60, hrvZ: -2.5, hrvRollingZ: -1, sleep: 7, sleep7: 7, ratio: 1, rhr: 50,
 });
 
 describe('Adaptation de la séance du jour', () => {
@@ -48,7 +49,7 @@ describe('Adaptation de la séance du jour', () => {
   });
 
   it('prudence raccourcit la sortie longue d’un quart et retire tout bloc rapide', () => {
-    const a = adaptSession(long, r('prudence', 'charge'), p)!;
+    const a = adaptSession(long, r('prudence', 'hrv'), p)!;
     expect(a.after.type).toBe('long');
     expect(a.after.km).toBeLessThanOrEqual(long.km * 0.75 + 1e-9);
     expect(hardMin(a.after)).toBe(0);

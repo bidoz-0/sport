@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkPlan } from './guardrails';
 import { buildPlan, type Plan, type PlannedSession, type Week } from './plan';
 import { proposeGoal } from './goal';
+import { current } from './test-helpers';
 import type { DistanceId, Questionnaire } from './types';
 
 /* ---------- Plans écrits à la main pour vérifier que chaque garde-fou détecte sa violation ---------- */
@@ -23,8 +24,8 @@ function week(index: number, km: number, opts: { recovery?: boolean; taper?: boo
   ];
   return { index, phase: 'base', km, plannedKm: km, recovery: !!opts.recovery, taper: !!opts.taper, vdot: 45, sessions };
 }
-const plan = (startKm: number, weeks: Week[]): Plan => ({
-  phases: [], weeks, startKm, createdAt: '',
+const plan = (startKm: number, weeks: Week[], longestRunKm = 100): Plan => ({
+  phases: [], weeks, current: { weekKm: startKm, longestRunKm }, createdAt: '',
   goal: { distance: '10k', distanceM: 10000, weeks: weeks.length, vdotTarget: 46, time: 45, now: 47, ambition: 'propose' },
 });
 const rules = (p: Plan) => checkPlan(p).map(v => v.rule);
@@ -65,6 +66,23 @@ describe('checkPlan détecte chaque violation', () => {
     expect(rules(plan(30, [week(0, 30, { sessions: w0 }), week(1, 30, { sessions: w1 })]))).toEqual(['intenses-d-affilee']);
   });
 
+  it('garde-fou 6 : une sortie de plus de 10 % au-dessus de la plus longue des 30 derniers jours', () => {
+    const w0 = [rest(0), run(1, 8, 'quality', 0.1), rest(2), run(3, 6), rest(4), run(5, 6), run(6, 10, 'long')];
+    const w1 = [rest(0), run(1, 8, 'quality', 0.1), rest(2), run(3, 6), rest(4), run(5, 5), run(6, 12, 'long')];
+    expect(rules(plan(30, [week(0, 30, { sessions: w0 }), week(1, 31, { sessions: w1 })], 10))).toEqual(['sortie+10%']);
+  });
+
+  it('garde-fou 6 : au départ, se compare à la plus longue sortie récente du coureur', () => {
+    const w0 = [rest(0), run(1, 8, 'quality', 0.1), rest(2), run(3, 6), rest(4), run(5, 6), run(6, 10, 'long')];
+    expect(rules(plan(30, [week(0, 30, { sessions: w0 })], 9))).toEqual(['sortie+10%']);
+    expect(rules(plan(30, [week(0, 30, { sessions: w0 })], 9.1))).toEqual([]);
+  });
+
+  it('garde-fou 6 : la course de l’objectif n’est pas comptée', () => {
+    const s = [rest(0), run(1, 6), rest(2), run(3, 6), rest(4), rest(5), run(6, 21, 'race', 1)];
+    expect(rules(plan(30, [week(0, 32), week(1, 22, { taper: true, sessions: s })], 12))).toEqual([]);
+  });
+
   it('80/20 : plus de 20 % du temps de la semaine au-dessus de l’allure facile', () => {
     const s = [rest(0), run(1, 10, 'quality', 0.8), rest(2), run(3, 6), rest(4), run(5, 6), run(6, 10, 'long')];
     expect(rules(plan(30, [week(0, 32, { sessions: s })]))).toEqual(['80/20']);
@@ -97,7 +115,7 @@ describe('Plans générés', () => {
   it(`respectent les garde-fous dans ${cases.length} configurations`, () => {
     const failures: string[] = [];
     for (const [distance, q, weeks, startKm] of cases) {
-      const p = buildPlan(q, proposeGoal(q, 45, weeks), 45, startKm, new Date(2026, 11, 9));
+      const p = buildPlan(q, proposeGoal(q, 45, weeks), 45, current(startKm), new Date(2026, 11, 9));
       for (const v of checkPlan(p)) failures.push(`${distance} ${weeks} sem. ${startKm} km jours ${q.days} SL ${q.longDay} : ${v.message}`);
     }
     expect(failures.slice(0, 10)).toEqual([]);

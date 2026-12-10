@@ -24,7 +24,8 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 
 - **Langue** : on parle français avec l'utilisateur. Interface en français, km, min/km, tutoiement. Le ton du coach est technique et neutre : chiffres d'abord, pas de flatterie.
 - **Budget 0 €** : uniquement des offres gratuites (Vercel, Supabase, API Gemini gratuite, intervals.icu).
-- **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 5 garde-fous sont listés dans `SPEC.md` §3.8.
+- **Les garde-fous gagnent toujours.** Toute proposition de l'IA passe par le moteur de règles avant d'être appliquée. Les 6 garde-fous sont listés dans `SPEC.md` §3.8.
+- **Règles d'entraînement fondées sur les études** : toute règle du moteur est confrontée à la littérature dans `docs/fondements-entrainement.md`, avec son niveau de preuve. Une nouvelle règle y est ajoutée avec ses sources. L'utilisateur n'est pas coach : on décide sur la base des études et on documente, sans lui demander de trancher.
 - **Interface** : tout travail visuel passe par le skill `impeccable`. L'orange est réservé à l'effort, à l'action principale de l'écran et à l'onglet actif (voir `DESIGN.md`).
 - **Moteur de règles** : on le code et on le modifie tests d'abord (skill `tdd`). Une erreur dans les allures ou les garde-fous fait mal courir l'utilisateur.
 - **Données** : dans le prototype, tout est simulé et doit être affiché comme tel. Ne jamais inventer de résultats ni de témoignages.

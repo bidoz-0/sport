@@ -3,7 +3,7 @@
 import type { Plan, PlannedSession, Week } from './plan';
 import { hardMin, isIntense } from './sessions';
 
-export type PlanRule = 'volume+10%' | 'semaine-allegee' | 'intenses-d-affilee' | '80/20';
+export type PlanRule = 'volume+10%' | 'semaine-allegee' | 'intenses-d-affilee' | 'sortie+10%' | '80/20';
 
 export interface Violation {
   rule: PlanRule;
@@ -16,6 +16,9 @@ export interface Violation {
 export const MAX_VOLUME_INCREASE = 1.1;
 /** Pas plus de 3 semaines de charge d'affilée : une semaine allégée toutes les 3 à 4 semaines. */
 export const MAX_LOAD_WEEKS_IN_A_ROW = 3;
+/** Une sortie fait au plus +10 % de la plus longue des 30 derniers jours (Frandsen et al., BJSM 2025). */
+export const MAX_SESSION_INCREASE = 1.1;
+export const LONGEST_RUN_WINDOW_DAYS = 30;
 /** Une semaine allégée fait au plus 90 % de la dernière semaine de charge. */
 export const MAX_RECOVERY_SHARE = 0.9;
 /** Au plus 20 % du temps de course au-dessus de l'allure facile. */
@@ -35,7 +38,7 @@ const km1 = (x: number) => x.toFixed(1).replace('.', ',');
 
 export function checkPlan(plan: Plan): Violation[] {
   const out: Violation[] = [];
-  let lastLoadKm = plan.startKm;
+  let lastLoadKm = plan.current.weekKm;
   let loadRun = 0;
 
   for (const w of plan.weeks) {
@@ -57,6 +60,14 @@ export function checkPlan(plan: Plan): Violation[] {
   }
 
   const days = plan.weeks.flatMap(w => w.sessions);
+  for (let i = 0; i < days.length; i++) {
+    const s = days[i]!;
+    if (s.type === 'race' || s.type === 'rest') continue;
+    const window = days.slice(Math.max(0, i - LONGEST_RUN_WINDOW_DAYS), i).filter(d => d.type !== 'race').map(d => d.km);
+    const longest = Math.max(...window, i < LONGEST_RUN_WINDOW_DAYS ? plan.current.longestRunKm : 0);
+    if (s.km > longest * MAX_SESSION_INCREASE + 1e-9)
+      out.push({ rule: 'sortie+10%', week: Math.floor(i / 7), message: `${s.date || 'jour ' + i} : ${s.title} de ${km1(s.km)} km, la plus longue sortie des 30 jours précédents faisait ${km1(longest)} km` });
+  }
   for (let i = 1; i < days.length; i++) {
     if (isIntense(days[i - 1]) && isIntense(days[i]))
       out.push({ rule: 'intenses-d-affilee', week: Math.floor(i / 7), message: `${days[i - 1]!.date || 'jour ' + (i - 1)} et ${days[i]!.date || 'jour ' + i} : deux séances intenses d’affilée (${days[i - 1]!.title}, ${days[i]!.title})` });

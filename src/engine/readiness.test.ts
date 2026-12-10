@@ -23,7 +23,7 @@ describe('Forme du jour', () => {
   });
 
   it('garde-fou 5 : HRV très basse (plus de 2 écarts-types sous la normale) donne repos', () => {
-    // normale 60 ms, écart-type 4 ms : 51 ms est à −2,25 écarts-types
+    // en log : 51 ms est à environ −2,4 écarts-types de la normale (56 et 64 ms en alternance)
     expect(verdictOf({ hrv: 51 })).toBe('repos');
   });
 
@@ -41,10 +41,19 @@ describe('Forme du jour', () => {
     expect(verdictOf({ sleep: 6 })).toBe('prudence');
   });
 
-  it('charge des 7 derniers jours bien au-dessus de celle des 4 semaines : prudence', () => {
+  it('HRV en moyenne glissante sur 7 jours sous la normale (−0,5 écart-type) : prudence, même si la nuit est correcte', () => {
     const h = history();
-    for (const d of h.slice(-8, -1)) d.load = 80; // 7 jours à 80 contre 50 avant
-    expect(readiness(h).verdict).toBe('prudence');
+    h.splice(-1, 0, ...Array.from({ length: 6 }, (_, i) => ({ date: 'bas' + i, sleep: 7.5, hrv: 55, rhr: 50, load: 50 })));
+    h.at(-1)!.hrv = 58; // à elle seule, cette nuit est dans la normale
+    const r = readiness(h);
+    expect(r.verdict).toBe('prudence');
+    expect(r.cause).toBe('hrv');
+  });
+
+  it('la charge des 7 derniers jours ne change pas le verdict (ratio aigu/chronique non prédictif)', () => {
+    const h = history();
+    for (const d of h.slice(-8, -1)) d.load = 80;
+    expect(readiness(h).verdict).toBe('pret');
   });
 
   it('sans assez d’historique, l’HRV ne compte pas, le sommeil si', () => {

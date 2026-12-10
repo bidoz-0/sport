@@ -71,7 +71,7 @@ Une semaine où le volume baisse pour récupérer, placée toutes les 3 à 4 sem
 _Éviter_ : semaine de récup, décharge
 
 **Semaine d'affûtage** :
-Une semaine de la phase Affûtage, au volume réduit avant la course.
+L'une des deux semaines de la phase Affûtage, au volume réduit avant la course.
 
 **Volume** :
 Le nombre de kilomètres d'une semaine.
@@ -100,6 +100,9 @@ Le bloc de trot entre deux répétitions.
 **Footing** :
 Une séance entièrement à allure E. Peut finir par des **lignes droites** (accélérations courtes à allure R).
 _Éviter_ : endurance fondamentale, EF
+
+**Plus longue sortie récente** :
+La sortie la plus longue des 30 derniers jours, en km. Toute nouvelle sortie se compare à elle.
 
 **Sortie longue** :
 La séance la plus longue de la semaine, à allure E, avec parfois un bloc à allure M. Toujours le même jour de la semaine.
@@ -172,7 +175,7 @@ Le cœur de l'appli, qui calcule allures, plan, adaptations et bilans sans IA. I
 _Éviter_ : algo, IA
 
 **Garde-fou** :
-Une règle que ni le moteur ni l'IA ne peuvent enfreindre. Il y en a cinq : +10 % de volume au plus d'une semaine de charge à la suivante ; une semaine allégée toutes les 3 à 4 semaines ; jamais deux séances intenses deux jours de suite ; douleur, donc repos ou footing ; HRV ou sommeil très mauvais, donc pas d'intensité.
+Une règle que ni le moteur ni l'IA ne peuvent enfreindre. Il y en a six : +10 % de volume au plus d'une semaine de charge à la suivante ; une semaine allégée toutes les 3 à 4 semaines ; jamais deux séances intenses deux jours de suite ; douleur, donc repos ou footing ; HRV ou sommeil très mauvais, donc pas d'intensité ; aucune sortie plus longue de 10 % que la plus longue des 30 derniers jours.
 _Éviter_ : contrainte, limite
 
 **Proposition de l'IA** :
