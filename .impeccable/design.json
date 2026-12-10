@@ -1,307 +1,296 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T00:20:57+00:00",
+  "generatedAt": "2026-12-10T07:31:34.399163+00:00",
   "title": "Design System: Allure",
   "extensions": {
     "colorMeta": {
-      "night": {
+      "black": {
         "role": "neutral",
-        "displayName": "Night",
-        "canonical": "oklch(17.1% 0.028 267)",
+        "displayName": "True Black",
+        "canonical": "#000000",
         "tonalRamp": [
-          "oklch(15% 0.014 267)",
-          "oklch(26% 0.017 267)",
-          "oklch(38% 0.021 267)",
-          "oklch(49% 0.025 267)",
-          "oklch(61% 0.028 267)",
-          "oklch(72% 0.024 267)",
-          "oklch(84% 0.021 267)",
-          "oklch(95% 0.017 267)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "asphalt": {
+      "tabbar-black": {
         "role": "neutral",
-        "displayName": "Asphalt",
-        "canonical": "oklch(21.9% 0.031 265)",
+        "displayName": "Tab-bar Black",
+        "canonical": "#0d0d0e",
         "tonalRamp": [
-          "oklch(15% 0.015 265)",
-          "oklch(26% 0.019 265)",
-          "oklch(38% 0.023 265)",
-          "oklch(49% 0.028 265)",
-          "oklch(61% 0.031 265)",
-          "oklch(72% 0.027 265)",
-          "oklch(84% 0.023 265)",
-          "oklch(95% 0.019 265)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "asphalt-2": {
+      "card": {
         "role": "neutral",
-        "displayName": "Asphalt 2",
-        "canonical": "oklch(26.1% 0.038 264)",
+        "displayName": "Card Grey",
+        "canonical": "#1c1c1e",
         "tonalRamp": [
-          "oklch(15% 0.018 264)",
-          "oklch(26% 0.023 264)",
-          "oklch(38% 0.028 264)",
-          "oklch(49% 0.033 264)",
-          "oklch(61% 0.038 264)",
-          "oklch(72% 0.033 264)",
-          "oklch(84% 0.028 264)",
-          "oklch(95% 0.023 264)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "asphalt-3": {
+      "tile": {
         "role": "neutral",
-        "displayName": "Asphalt 3",
-        "canonical": "oklch(31.1% 0.048 266)",
+        "displayName": "Tile Grey",
+        "canonical": "#2c2c2e",
         "tonalRamp": [
-          "oklch(15% 0.023 266)",
-          "oklch(26% 0.029 266)",
-          "oklch(38% 0.035 266)",
-          "oklch(49% 0.042 266)",
-          "oklch(61% 0.047 266)",
-          "oklch(72% 0.041 266)",
-          "oklch(84% 0.035 266)",
-          "oklch(95% 0.028 266)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "line": {
+      "tile-raised": {
         "role": "neutral",
-        "displayName": "Floodlight",
-        "canonical": "oklch(95.7% 0.006 255)",
+        "displayName": "Raised Tile Grey",
+        "canonical": "#3a3a3c",
         "tonalRamp": [
-          "oklch(15% 0.003 255)",
-          "oklch(26% 0.004 255)",
-          "oklch(38% 0.005 255)",
-          "oklch(49% 0.005 255)",
-          "oklch(61% 0.006 255)",
-          "oklch(72% 0.005 255)",
-          "oklch(84% 0.005 255)",
-          "oklch(95% 0.004 255)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "line-mid": {
+      "separator": {
         "role": "neutral",
-        "displayName": "Lane Mid",
-        "canonical": "rgba(238, 241, 245, .38)",
+        "displayName": "Separator",
+        "canonical": "rgba(84, 84, 88, .55)",
         "tonalRamp": [
-          "oklch(15% 0.003 255)",
-          "oklch(26% 0.004 255)",
-          "oklch(38% 0.005 255)",
-          "oklch(49% 0.005 255)",
-          "oklch(61% 0.006 255)",
-          "oklch(72% 0.005 255)",
-          "oklch(84% 0.005 255)",
-          "oklch(95% 0.004 255)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "line-soft": {
+      "text": {
         "role": "neutral",
-        "displayName": "Lane Soft",
-        "canonical": "rgba(238, 241, 245, .16)",
+        "displayName": "White",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(15% 0.003 255)",
-          "oklch(26% 0.004 255)",
-          "oklch(38% 0.005 255)",
-          "oklch(49% 0.005 255)",
-          "oklch(61% 0.006 255)",
-          "oklch(72% 0.005 255)",
-          "oklch(84% 0.005 255)",
-          "oklch(95% 0.004 255)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "ink-2": {
+      "text-secondary": {
         "role": "neutral",
-        "displayName": "Ink 2",
-        "canonical": "oklch(76.7% 0.027 261)",
+        "displayName": "Secondary Grey",
+        "canonical": "#98989f",
         "tonalRamp": [
-          "oklch(15% 0.013 261)",
-          "oklch(26% 0.016 261)",
-          "oklch(38% 0.020 261)",
-          "oklch(49% 0.023 261)",
-          "oklch(61% 0.027 261)",
-          "oklch(72% 0.023 261)",
-          "oklch(84% 0.019 261)",
-          "oklch(95% 0.016 261)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "ink-3": {
+      "text-tertiary": {
         "role": "neutral",
-        "displayName": "Ink 3",
-        "canonical": "oklch(65.5% 0.034 263)",
+        "displayName": "Tertiary Grey",
+        "canonical": "#6e6e73",
         "tonalRamp": [
-          "oklch(15% 0.016 263)",
-          "oklch(26% 0.021 263)",
-          "oklch(38% 0.025 263)",
-          "oklch(49% 0.030 263)",
-          "oklch(61% 0.034 263)",
-          "oklch(72% 0.029 263)",
-          "oklch(84% 0.025 263)",
-          "oklch(95% 0.020 263)"
+          "#000000",
+          "#0d0d0e",
+          "#1c1c1e",
+          "#2c2c2e",
+          "#3a3a3c",
+          "#6e6e73",
+          "#98989f",
+          "#ffffff"
         ]
       },
-      "brick": {
+      "effort": {
         "role": "primary",
-        "displayName": "Tartan Brick",
-        "canonical": "oklch(61.3% 0.178 35)",
+        "displayName": "Effort Orange",
+        "canonical": "#f25410",
         "tonalRamp": [
-          "oklch(15% 0.084 35)",
-          "oklch(26% 0.108 35)",
-          "oklch(38% 0.132 35)",
-          "oklch(49% 0.155 35)",
-          "oklch(61% 0.176 35)",
-          "oklch(72% 0.152 35)",
-          "oklch(84% 0.129 35)",
-          "oklch(95% 0.105 35)"
+          "#3a1e12",
+          "#683018",
+          "#9b3f18",
+          "#d34c12",
+          "#ed662c",
+          "#e7936f",
+          "#e9c0af",
+          "#f8f0ed"
         ]
       },
-      "brick-ink": {
+      "effort-ink": {
         "role": "primary",
-        "displayName": "Lit Brick",
-        "canonical": "oklch(71.1% 0.156 37)",
+        "displayName": "Effort Orange Ink",
+        "canonical": "#ff6a2b",
         "tonalRamp": [
-          "oklch(15% 0.074 37)",
-          "oklch(26% 0.095 37)",
-          "oklch(38% 0.115 37)",
-          "oklch(49% 0.136 37)",
-          "oklch(61% 0.154 37)",
-          "oklch(72% 0.134 37)",
-          "oklch(84% 0.113 37)",
-          "oklch(95% 0.092 37)"
+          "#3c1d10",
+          "#6c2e13",
+          "#a23c10",
+          "#df4707",
+          "#f86020",
+          "#ee9068",
+          "#edbfab",
+          "#f8f0ec"
         ]
       },
-      "brick-deep": {
-        "role": "primary",
-        "displayName": "Banked Brick",
-        "canonical": "oklch(40.5% 0.113 33)",
-        "tonalRamp": [
-          "oklch(15% 0.053 33)",
-          "oklch(26% 0.069 33)",
-          "oklch(38% 0.084 33)",
-          "oklch(49% 0.099 33)",
-          "oklch(61% 0.112 33)",
-          "oklch(72% 0.097 33)",
-          "oklch(84% 0.082 33)",
-          "oklch(95% 0.067 33)"
-        ]
-      },
-      "grass": {
+      "ready-green": {
         "role": "secondary",
-        "displayName": "Infield Green",
-        "canonical": "oklch(70.8% 0.134 154)",
+        "displayName": "Ready Green",
+        "canonical": "#30d158",
         "tonalRamp": [
-          "oklch(15% 0.064 154)",
-          "oklch(26% 0.081 154)",
-          "oklch(38% 0.099 154)",
-          "oklch(49% 0.117 154)",
-          "oklch(61% 0.133 154)",
-          "oklch(72% 0.115 154)",
-          "oklch(84% 0.097 154)",
-          "oklch(95% 0.079 154)"
+          "#18341f",
+          "#235c31",
+          "#2b8842",
+          "#2eb750",
+          "#48d16a",
+          "#80d595",
+          "#b7e1c2",
+          "#eff6f0"
         ]
       },
-      "amber": {
+      "caution-amber": {
         "role": "secondary",
-        "displayName": "Floodlight Amber",
-        "canonical": "oklch(77.0% 0.141 74)",
+        "displayName": "Caution Amber",
+        "canonical": "#ffb340",
         "tonalRamp": [
-          "oklch(15% 0.067 74)",
-          "oklch(26% 0.086 74)",
-          "oklch(38% 0.105 74)",
-          "oklch(49% 0.123 74)",
-          "oklch(61% 0.140 74)",
-          "oklch(72% 0.121 74)",
-          "oklch(84% 0.102 74)",
-          "oklch(95% 0.083 74)"
+          "#3c2b10",
+          "#6c4913",
+          "#a26810",
+          "#df8907",
+          "#f8a220",
+          "#eeb968",
+          "#edd3ab",
+          "#f8f3ec"
         ]
       },
-      "rest": {
+      "rest-grey": {
         "role": "secondary",
         "displayName": "Rest Grey",
-        "canonical": "oklch(68.5% 0.035 264)",
+        "canonical": "#8e8e93",
         "tonalRamp": [
-          "oklch(15% 0.017 264)",
-          "oklch(26% 0.021 264)",
-          "oklch(38% 0.026 264)",
-          "oklch(49% 0.030 264)",
-          "oklch(61% 0.035 264)",
-          "oklch(72% 0.030 264)",
-          "oklch(84% 0.025 264)",
-          "oklch(95% 0.021 264)"
+          "#262627",
+          "#3f3f41",
+          "#58585b",
+          "#707075",
+          "#8a8a8f",
+          "#a9a9ac",
+          "#cbcbcd",
+          "#f2f2f2"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Pace Display",
-        "purpose": "Target pace on Today; goal time and session-mode paces use the same voice."
+        "displayName": "Display",
+        "purpose": "Goal time on the goal screen only."
       },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Every other number: readiness, stats, lane numbers, durations."
+      "pace": {
+        "displayName": "Pace",
+        "purpose": "Today's key pace on the session card; session-mode paces."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Screen titles."
+        "purpose": "iOS large title at the top of each tab screen."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Section headings."
+        "purpose": "Card and section titles."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Values in fact, readiness and stat tiles, with stepped-down units."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Messages and inputs."
+        "purpose": "Default text, inputs, list buttons."
       },
-      "body-small": {
-        "displayName": "Body Small",
-        "purpose": "Supporting copy and captions in ink-2."
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Reasons, captions, table body, legends."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Data labels, legends, notes."
+        "purpose": "Tile labels, table headers, phase names, tab labels."
       }
     },
     "shadows": [
       {
-        "name": "toast-drop",
-        "value": "0 10px 30px rgba(0, 0, 0, .45)",
-        "purpose": "The transient toast only."
+        "name": "toast",
+        "value": "0 10px 30px rgba(0, 0, 0, .5)",
+        "purpose": "Floating toast only."
       },
       {
-        "name": "interval-kerb",
-        "value": "inset 0 -6px 0 rgba(255, 255, 255, .22)",
-        "purpose": "Marks interval and repetition blocks on the track strip."
+        "name": "toggle-knob",
+        "value": "0 2px 4px rgba(0, 0, 0, .3)",
+        "purpose": "White knob of the iOS switch."
       },
       {
-        "name": "today-outline",
-        "value": "inset 0 0 0 1px rgba(238, 241, 245, .38)",
-        "purpose": "Outlines today's slot in the lane grid."
+        "name": "inset-ring",
+        "value": "inset 0 0 0 2px <colour>",
+        "purpose": "Outline in place of borders: today's slot (white), hard session-mode row (effort); 1px tile ring for rest days and planned volume."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Ease-out curve for every transition."
-      },
-      {
-        "name": "track-draw",
-        "value": "clip-path inset 100%→0, 200ms ease",
-        "purpose": "Track segments draw left to right on state change."
+        "purpose": "Default ease-out for presses, toggles, draws and toasts."
       },
       {
         "name": "press",
-        "value": "scale(.98), 150ms ease",
-        "purpose": "Button press."
+        "value": "transform scale(.98), opacity .9, 150ms",
+        "purpose": "Button press feedback."
+      },
+      {
+        "name": "track-draw",
+        "value": "clip-path reveal left to right, 350ms",
+        "purpose": "Session bar draws in once."
       },
       {
         "name": "toast-drop",
-        "value": "translateY(-16px)+fade, 250ms ease",
-        "purpose": "Toast entrance."
+        "value": "translateY(-16px) to 0 with fade, 250ms",
+        "purpose": "Toast arrival."
       },
       {
-        "name": "switch",
-        "value": "200ms ease",
-        "purpose": "Switch thumb and lane-slot bar width."
+        "name": "sync-spin",
+        "value": "rotate -360deg, 900ms linear infinite",
+        "purpose": "Sync pill icon while syncing."
       },
       {
         "name": "reduced-motion",
@@ -315,7 +304,7 @@
         "value": "520px"
       },
       {
-        "name": "tabbar-fixed-columns",
+        "name": "tabbar-centred",
         "value": "700px"
       }
     ]
@@ -325,140 +314,120 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Floodlight-filled main action, one per view.",
-      "html": "<button class=\"ds-btn\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 5l12 7-12 7z\"/></svg>Mode séance</button>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:var(--r);background:var(--line);color:var(--night);font:700 17px var(--ui);cursor:pointer;transition:transform .15s var(--ease)} .ds-btn:active{transform:scale(.98)} .ds-btn:focus-visible{outline:2px solid var(--line);outline-offset:2px}"
+      "description": "The one primary action per screen, full width, Effort Orange.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg>Démarrer la séance</button>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 22px;border:0;border-radius:12px;background:var(--effort);color:#fff;font:700 19px/1 var(--display);transition:transform .15s var(--ease),opacity .15s;cursor:pointer}.ds-btn-primary:active{transform:scale(.98);opacity:.9}.ds-btn-primary:focus-visible{outline:2px solid var(--effort-ink);outline-offset:2px}"
     },
     {
-      "name": "Ghost Button",
+      "name": "Secondary Button",
       "kind": "button",
-      "refersTo": "button-ghost",
-      "description": "Secondary choice in a pair of actions.",
-      "html": "<button class=\"ds-btn-ghost\">Plus tard</button>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border:1px solid var(--line-mid);border-radius:var(--r);background:transparent;color:var(--line);font:700 17px var(--ui);cursor:pointer;transition:transform .15s var(--ease)} .ds-btn-ghost:active{transform:scale(.98)} .ds-btn-ghost:focus-visible{outline:2px solid var(--line);outline-offset:2px}"
+      "refersTo": "button-secondary",
+      "description": "Quiet secondary action on Tile Grey.",
+      "html": "<button class=\"ds-btn-quiet\">Voir le détail</button>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn-quiet{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--tile);color:var(--text);font:600 17px/1 var(--display);transition:transform .15s var(--ease),opacity .15s;cursor:pointer}.ds-btn-quiet:active{transform:scale(.98);opacity:.9}.ds-btn-quiet:focus-visible{outline:2px solid var(--effort-ink);outline-offset:2px}"
     },
     {
-      "name": "Quiet Button",
-      "kind": "button",
-      "refersTo": "button-quiet",
-      "description": "In-card action on an asphalt-2 fill.",
-      "html": "<button class=\"ds-btn-quiet\">Voir le bilan</button>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-btn-quiet{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:var(--r);background:var(--asphalt-2);color:var(--line);font:700 15px var(--ui);cursor:pointer;transition:transform .15s var(--ease)} .ds-btn-quiet:active{transform:scale(.98)} .ds-btn-quiet:focus-visible{outline:2px solid var(--line);outline-offset:2px}"
-    },
-    {
-      "name": "Coach Shortcut Chips",
+      "name": "Segmented Choice",
       "kind": "chip",
-      "refersTo": "chip",
-      "description": "Outlined shortcuts; pressed fills floodlight.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Douleur</button><button class=\"ds-chip\" aria-pressed=\"false\">Absence</button><button class=\"ds-chip\" aria-pressed=\"false\">Déplacer</button></div>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-chips{display:flex;gap:8px;background:var(--night);padding:12px} .ds-chip{min-height:44px;padding:0 14px;border:1px solid var(--line-mid);border-radius:var(--r);background:transparent;color:var(--line);font:700 15px var(--ui);cursor:pointer} .ds-chip[aria-pressed=true]{background:var(--line);color:var(--night)} .ds-chip:focus-visible{outline:2px solid var(--line);outline-offset:2px}"
+      "refersTo": "segmented-choice",
+      "description": "Questionnaire and feel-rating choices; selected is white fill, black text.",
+      "html": "<div class=\"ds-choices\"><button class=\"ds-choice\">Facile</button><button class=\"ds-choice\" aria-pressed=\"true\">Normal</button><button class=\"ds-choice\">Dur</button></div>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ds-choice{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--tile);color:var(--text);font:500 15px var(--ui);cursor:pointer}.ds-choice:hover{background:var(--tile-2)}.ds-choice[aria-pressed=true]{background:var(--text);color:#000;font-weight:600}.ds-choice:focus-visible{outline:2px solid var(--effort-ink);outline-offset:2px}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Asphalt field whose border turns floodlight on focus.",
-      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Écris au coach…\">",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-input{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line-soft);border-radius:var(--r);background:var(--asphalt);color:var(--line);font:400 16px var(--ui)} .ds-input::placeholder{color:var(--ink-3)} .ds-input:focus{outline:none;border-color:var(--line)}"
+      "description": "Fill-only field on Tile Grey with an orange-ink focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Ton message au coach\">",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-input{width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:10px;background:var(--tile);color:var(--text);font:17px var(--ui)}.ds-input::placeholder{color:var(--text-3)}.ds-input:focus{outline:none;box-shadow:0 0 0 2px var(--effort-ink)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Suggested coach prompts, Card Grey pills.",
+      "html": "<button class=\"ds-chip\">Je suis fatigué</button>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-chip{min-height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--card);color:var(--text);font:600 15px var(--ui);cursor:pointer}.ds-chip:hover{background:var(--tile)}.ds-chip:focus-visible{outline:2px solid var(--effort-ink);outline-offset:2px}"
     },
     {
       "name": "Tab Bar",
       "kind": "nav",
       "refersTo": "tab-bar",
-      "description": "Opaque night bar, four stroke-icon tabs, active in floodlight.",
-      "html": "<nav class=\"ds-tabbar\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>Aujourd’hui</button><button><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6.5h18M3 12h18M3 17.5h18\"/><path d=\"M7 4v16\"/></svg>Plan</button><button><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5.5h16v10H9.5L5 19.5v-4H4z\"/></svg>Coach</button><button><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 19.5h17\"/><path d=\"M5 15.5l4.5-4.5 3.5 3 6-7\"/><path d=\"M15 7h4v4\"/></svg>Progression</button></nav>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-tabbar{display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px;background:var(--night);border-top:1px solid var(--line-soft)} .ds-tabbar button{display:grid;justify-items:center;gap:2px;min-height:50px;padding:4px 0;border:0;background:none;color:var(--ink-3);font:700 12px var(--ui);cursor:pointer} .ds-tabbar button[aria-current=page]{color:var(--line)} .ds-tabbar button:hover{color:var(--ink-2)} .ds-tabbar button:focus-visible{outline:2px solid var(--line);outline-offset:-2px}"
+      "description": "Four bottom tabs; active tab in Effort Orange Ink.",
+      "html": "<nav class=\"ds-tabbar\"><button aria-current=\"page\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>Aujourd’hui</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg>Plan</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M4 5h16v11H9l-5 4z\"/></svg>Coach</button><button><svg viewBox=\"0 0 24 24\"><path d=\"M4 18l5-6 4 3 7-8\"/></svg>Progression</button></nav>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-tabbar{display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px 4px;background:#0d0d0e;border-top:.5px solid rgba(84,84,88,.55)}.ds-tabbar button{display:grid;justify-items:center;gap:3px;min-height:50px;padding:4px 0;border:0;background:none;color:var(--text-3);font:600 11px var(--ui);cursor:pointer}.ds-tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ds-tabbar button:hover{color:var(--text-2)}.ds-tabbar button[aria-current=page]{color:var(--effort-ink)}.ds-tabbar button:focus-visible{outline:2px solid var(--effort-ink);outline-offset:2px}"
     },
     {
-      "name": "Track Strip",
-      "kind": "custom",
-      "refersTo": "track-strip",
-      "description": "Signature: the session as a lane, blocks sized by duration, brick for intensity.",
-      "html": "<div class=\"ds-track\" data-lane=\"1\"><span style=\"--g:15\"></span><span class=\"T\" style=\"--g:6\"></span><span class=\"rec\" style=\"--g:2\"></span><span class=\"T\" style=\"--g:6\"></span><span class=\"rec\" style=\"--g:2\"></span><span class=\"I\" style=\"--g:6\"></span><span style=\"--g:10\"></span></div>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-track{position:relative;display:flex;height:46px;padding-left:30px;background:var(--asphalt);border-top:2px solid var(--line);border-bottom:2px solid var(--line);animation:ds-draw .2s var(--ease) both} .ds-track::before{content:attr(data-lane);position:absolute;left:0;top:0;bottom:0;width:30px;display:grid;place-items:center;font:700 22px/1 var(--num);color:var(--line);border-right:2px solid var(--line)} .ds-track span{flex-grow:var(--g);flex-basis:0;border-right:1px solid var(--line-soft)} .ds-track span:last-child{border-right:0} .ds-track .rec{background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(238,241,245,.07) 3px 4px)} .ds-track .T{background:var(--brick)} .ds-track .I{background:var(--brick);box-shadow:inset 0 -6px 0 rgba(255,255,255,.22)} @keyframes ds-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}} @media (prefers-reduced-motion:reduce){.ds-track{animation:none}}"
-    },
-    {
-      "name": "Pace Hero",
-      "kind": "custom",
-      "description": "Signature: verdict word, then the target pace in very large condensed figures.",
-      "html": "<div class=\"ds-hero\"><p class=\"ds-verdict\"><i></i><b>Prêt</b></p><p class=\"ds-reason\">HRV, sommeil et charge dans ta normale.</p><p class=\"ds-pace\"><span>5:45–6:27</span><small>/km</small></p></div>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-hero{background:var(--night);color:var(--line);padding:16px;font:400 16px/1.5 var(--ui)} .ds-hero p{margin:0} .ds-verdict{display:flex;align-items:center;gap:10px} .ds-verdict i{width:10px;height:10px;border-radius:50%;background:var(--grass)} .ds-verdict b{font:700 22px/1 var(--num);color:var(--grass)} .ds-reason{color:var(--ink-2);font-size:15px;margin-top:4px} .ds-pace{display:flex;align-items:baseline;gap:10px;margin-top:16px} .ds-pace span{font:700 clamp(64px,21vw,92px)/.9 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em} .ds-pace small{font:400 22px/1 var(--num);color:var(--ink-2)}"
-    },
-    {
-      "name": "Session Changed Banner",
+      "name": "Session Card",
       "kind": "card",
-      "description": "Amber-outlined notice when readiness adapted today's session.",
-      "html": "<div class=\"ds-changed\"><h3>Séance adaptée</h3><p class=\"ds-swap\"><s>Seuil 3×6′</s> → Footing 30′</p><p>HRV −18 % vs normale, 4 h 40 de sommeil : pas d’intensité aujourd’hui.</p></div>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-changed{padding:14px 16px;border:1px solid var(--amber);border-radius:var(--r);background:rgba(233,165,60,.08);color:var(--line);font:400 16px/1.5 var(--ui)} .ds-changed h3{margin:0;color:var(--amber);font-size:15px;font-weight:700} .ds-swap{margin:6px 0 0;font-weight:700} .ds-swap s{color:var(--ink-3);font-weight:400} .ds-changed p:last-child{margin:4px 0 0;color:var(--ink-2);font-size:15px}"
+      "refersTo": "card",
+      "description": "Today's session: title, pace figure, session bar with hard blocks in orange, fact tiles.",
+      "html": "<section class=\"ds-card\"><p class=\"ds-muted\">Jeudi 10 décembre · Base, semaine 1 sur 12</p><h2 class=\"ds-title\">Footing + lignes droites</h2><p class=\"ds-pace\"><span>5:45–6:27</span><small>/km</small></p><div class=\"ds-track\"><i style=\"--g:22\"></i><i class=\"h\" style=\"--g:2\"></i><i style=\"--g:1\"></i><i class=\"h\" style=\"--g:2\"></i><i style=\"--g:1\"></i><i class=\"h\" style=\"--g:2\"></i><i style=\"--g:2\"></i></div><div class=\"ds-facts\"><div><span>Distance</span><b>5,2 <small>km</small></b></div><div><span>Durée</span><b>31 <small>min</small></b></div></div><p class=\"ds-sim\">Données simulées</p></section>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-card{padding:16px;background:var(--card);border-radius:14px;color:var(--text);font:17px/1.4 var(--ui)}.ds-muted{margin:0;color:var(--text-2);font-size:15px}.ds-title{margin:2px 0 0;font:700 24px/1.15 var(--display)}.ds-pace{display:flex;align-items:baseline;gap:6px;margin:10px 0 0}.ds-pace span{font:700 56px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ds-pace small{font:600 20px/1 var(--display);color:var(--text-2)}.ds-track{display:flex;gap:2px;height:14px;margin-top:16px}.ds-track i{flex:var(--g) 1 0;border-radius:3px;background:var(--tile-2)}.ds-track i:first-child{border-radius:7px 3px 3px 7px}.ds-track i:last-child{border-radius:3px 7px 7px 3px}.ds-track i.h{background:var(--effort)}.ds-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.ds-facts div{padding:10px 12px;background:var(--tile);border-radius:10px}.ds-facts span{display:block;font-size:13px;color:var(--text-2)}.ds-facts b{font:700 22px/1.15 var(--display);font-variant-numeric:tabular-nums}.ds-facts small{font-size:15px;font-weight:600;color:var(--text-2)}.ds-sim{margin:12px 0 0;font-size:13px;color:var(--text-2)}"
     },
     {
-      "name": "Detail Card",
-      "kind": "card",
-      "refersTo": "card-detail",
-      "description": "Asphalt container for a selected session, no border, no shadow.",
-      "html": "<div class=\"ds-card\"><h3>Seuil 3×6′</h3><p>Mardi 8 décembre</p><div class=\"ds-facts\"><span><b>8,4</b>km</span><span><b>47</b>min</span></div></div>",
-      "css": ":host{--night:#0a0f1c;--asphalt:#131a29;--asphalt-2:#1b2437;--asphalt-3:#253049;--line:#eef1f5;--line-soft:rgba(238,241,245,.16);--line-mid:rgba(238,241,245,.38);--ink-2:#aab4c5;--ink-3:#8691a6;--brick:#d9512f;--brick-ink:#f27a58;--brick-deep:#7a2c1c;--grass:#52b97a;--amber:#e9a53c;--rest:#8f9ab0;--ui:\"Barlow\",system-ui,-apple-system,sans-serif;--num:\"Barlow Condensed\",\"Barlow\",system-ui,sans-serif;--r:8px;--ease:cubic-bezier(.16,1,.3,1)} .ds-card{padding:16px;background:var(--asphalt);border-radius:var(--r);color:var(--line);font:400 16px/1.5 var(--ui)} .ds-card h3{margin:0;font-size:20px;line-height:1.1} .ds-card p{margin:2px 0 0;color:var(--ink-2);font-size:13px} .ds-facts{display:flex;gap:16px;margin-top:14px;color:var(--ink-2);font-size:15px} .ds-facts b{font:700 20px/1 var(--num);color:var(--line);margin-right:3px}"
+      "name": "Readiness Card",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Verdict dot and word, plain reason, three readiness tiles. No score ring.",
+      "html": "<section class=\"ds-ready\"><p class=\"ds-verdict\"><i></i><b>Prêt</b></p><p class=\"ds-reason\">HRV, sommeil et charge dans ta normale.</p><dl><div><dt>Sommeil</dt><dd>6 <small>h</small> 50</dd></div><div><dt>HRV</dt><dd>58 <small>ms</small></dd></div><div><dt>Charge 7 j</dt><dd>×1,00</dd></div></dl></section>",
+      "css": ":host,:root{--bg:#000;--card:#1c1c1e;--tile:#2c2c2e;--tile-2:#3a3a3c;--text:#fff;--text-2:#98989f;--text-3:#6e6e73;--effort:#f25410;--effort-ink:#ff6a2b;--ok:#30d158;--warn:#ffb340;--rest:#8e8e93;--display:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)} .ds-ready{padding:16px;background:var(--card);border-radius:14px;color:var(--text);font:17px/1.4 var(--ui)}.ds-verdict{display:flex;align-items:center;gap:8px;margin:0}.ds-verdict i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.ds-verdict b{font:700 22px/1.1 var(--display);color:var(--ok)}.ds-reason{margin:4px 0 0;color:var(--text-2);font-size:15px}.ds-ready dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}.ds-ready dl div{padding:10px 12px;background:var(--tile);border-radius:10px}.ds-ready dt{font-size:13px;color:var(--text-2)}.ds-ready dd{margin:2px 0 0;font:700 22px/1.15 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.ds-ready dd small{font-size:14px;font-weight:600;color:var(--text-2)}"
     }
   ],
   "narrative": {
-    "northStar": "The Floodlit Track",
-    "overview": "**Creative North Star: \"The Floodlit Track\"**\n\nAllure is a running track at night. The ground is a deep blue-black, surfaces are raised asphalt one tonal step above it, and every piece of structure is a floodlight-white lane line. The training plan is drawn as lanes: each week is a lane, today runs in lane 1, and effort is shown as the brick red of the tartan. The interface reads like a watch face held at arm's length: one very large condensed pace figure, a strip that shows the shape of the session, and a single verdict word for readiness.\n\nIt is dense but quiet. Hierarchy comes from figure size and line weight, not from tiles, rings or glow. Text is floodlight white or two steps of cool grey. Colour is spent sparingly and always means something: brick means intensity, and green, amber and dim grey describe readiness. Nothing glows, nothing is glass, and nothing is a neon accent on a dark tile. That is the category default this world rejects.\n\nMotion is one gesture: track segments draw left to right when state changes (200ms, ease-out) and buttons press in slightly. All motion turns off under reduced-motion.",
+    "northStar": "The Category Standard, Played Straight",
+    "overview": "Allure sits next to Strava and Garmin Connect on the runner's phone and is judged at their craft level. It does not try to be different from them; it tries to be as good as them. The ground is true black, content lives in grouped dark-grey cards, and the figures inside those cards are set in the iOS system face with tabular numerals, large enough to read at arm's length while standing at the start of a run.\n\nDensity is that of a native iOS app: an iOS large title per screen, a stack of cards with 12px between them, tiles of facts inside the cards, and a four-tab bar fixed at the bottom. Hierarchy comes from figure size and the three-step text grey, not from decoration. There is one hue for meaning in action (orange, for effort and for the one thing to do now) and three for readiness (green, amber, grey). Everything else is black, greys and white.\n\nThe surface is flat. Depth is tonal: black, then card grey, then tile grey, then a lighter tile when something sits inside a tile. Nothing glows, nothing is glass, nothing has a gradient fill. Motion is brief and functional: buttons press to 98%, the session bar draws left to right once, toggles slide, the sync icon spins while syncing; all of it is off under reduced motion.",
     "keyCharacteristics": [
-      "Night ground with tonal asphalt steps; flat, no glow.",
-      "Structure drawn with 2px floodlight-white lane lines and 1px soft hairlines.",
-      "Barlow for words, Barlow Condensed with tabular figures for every number.",
-      "Brick red marks intensity only; readiness has its own three-colour set.",
-      "One 8px radius for containers and controls; lane structures are square.",
-      "White-filled primary action, sentence case throughout, big tap targets (44px minimum, 52px for primary actions)."
+      "True black ground with three tonal surface steps (card, tile, raised tile).",
+      "System font stack (SF Pro) everywhere; tabular figures on every number.",
+      "One orange, spent on effort, the primary action and the active tab.",
+      "Readiness in green / amber / grey, always as a dot plus a word, never a score ring.",
+      "Flat: no glow, no glass, no gradients; one soft shadow on floating toasts only."
     ],
     "rules": [
       {
-        "name": "The Tartan Rule",
-        "body": "Brick marks effort and nothing else: hard blocks, quality and race sessions, high zones, the race week. The one exception is the brand mark, a single brick lane tile. Never use brick for buttons, links, selection, alerts or decoration.",
+        "name": "The Effort Orange Rule",
+        "body": "Orange means \"this is hard\" or \"do this now\". It fills hard blocks and the one primary action per screen, and it colours effort paces and the active tab. Easy blocks, long runs, recovery and decoration are never orange; selection is never orange.",
         "section": "colors"
       },
       {
-        "name": "The Readiness Triad Rule",
-        "body": "Green, amber and rest grey report readiness and status. Amber is the only warning colour; there is no separate error red, because red already belongs to effort.",
+        "name": "The Dot-and-Word Rule",
+        "body": "Readiness is a coloured dot followed by the verdict word in the same colour, with a plain reason underneath. There is no score, ring or gauge, because the engine computes none.",
         "section": "colors"
       },
       {
-        "name": "The Lane Number Rule",
-        "body": "Every figure (pace, time, distance, count, lane number) is set in Barlow Condensed with tabular numerals; words stay in Barlow. On any screen showing a session, the pace is the largest thing.",
+        "name": "The Tabular Figures Rule",
+        "body": "Every number (paces, distances, durations, HRV, volumes, dates in tables) uses tabular numerals so figures do not shift as they update.",
         "section": "typography"
       },
       {
-        "name": "The Sentence Case Rule",
-        "body": "Headings, buttons, tabs and labels are in sentence case. There is no uppercase tracking and no small label above a heading.",
+        "name": "The Unit Step-Down Rule",
+        "body": "A unit never matches its figure: it drops to roughly a third to two-thirds of the size, weight 600, secondary grey (`5,2 km`, `/km`, `ms`).",
         "section": "typography"
       },
       {
-        "name": "The No-Glow Rule",
-        "body": "Nothing glows, blurs or shows through. A surface is raised by one tonal step, not by a shadow.",
+        "name": "The Flat Stack Rule",
+        "body": "Cards, tiles and buttons never carry a drop shadow, glow, blur or gradient. A surface is lifted by moving one grey step lighter, nothing else.",
         "section": "elevation"
-      },
-      {
-        "name": "The Lane Line Rule",
-        "body": "Structure is drawn with 2px floodlight-white lines: above and below the track strip, between lanes, between session-mode rows, beside the lane number, and around the brand tile and goal time. Anything that is part of the track has square corners.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** set every pace, time and distance in Barlow Condensed 700 with tabular figures, with the unit in Condensed 400 ink-2 at about half the size.",
-      "**Do** draw structure with 2px floodlight lane lines and 1px soft hairlines, and lay data on lines rather than in tiles.",
-      "**Do** keep brick for intensity: hard blocks, quality and race sessions, Z4–Z5, race week. Use brick-ink when brick is text.",
-      "**Do** use the 8px radius on every control and container, and square corners on anything that belongs to the track.",
-      "**Do** make the primary action a floodlight fill with night text, 52px tall; keep every tap target at least 44px.",
-      "**Do** raise surfaces by tonal step (night, asphalt, asphalt-2, asphalt-3), never by shadow.",
-      "**Do** draw segments left to right over 200ms with the ease-out curve on state change, and turn all motion off under reduced-motion."
+      "**Do** keep orange for effort and for the single primary action and active tab on each screen; colour effort paces with `effort-ink` and fill hard blocks with `effort`.",
+      "**Do** show readiness as dot plus word in green, amber or grey, with the reason in plain text beneath it.",
+      "**Do** set every figure in tabular numerals with its unit stepped down in size, weight and colour.",
+      "**Do** nest surfaces by one grey step at a time: black, `card` (14px), `tile` (10px), `tile-raised`.",
+      "**Do** mark selection in segmented choices with a white fill and black text.",
+      "**Do** label simulated data as simulated, in secondary or tertiary grey, wherever it appears.",
+      "**Do** keep touch targets at 44px or more and turn off all motion under reduced motion."
     ],
     "donts": [
-      "**Don't** use brick on buttons, links, selection states, warnings or decoration; amber carries warnings.",
-      "**Don't** add glow, blur, glass, smooth gradient fills or neon accents; the world is flat and lit from above.",
-      "**Don't** put stats on rounded dark tiles or use progress rings; readiness and stats are lines of figures.",
-      "**Don't** introduce radii other than 8px (except the 2px bubble tail, the switch pill and dots), and don't round lane structures.",
-      "**Don't** set labels in uppercase with tracking or put small labels above headings.",
-      "**Don't** make the tab bar or composer translucent; they are opaque night with a hairline above."
+      "**Don't** add glow, glass, blur, gradient fills or drop shadows to cards, tiles or buttons.",
+      "**Don't** draw a readiness score ring, gauge or invented metric; the engine computes no score.",
+      "**Don't** use orange for selection, easy running, long runs, recovery or decoration.",
+      "**Don't** use a second accent hue; information beyond effort and readiness is carried by white and greys.",
+      "**Don't** use `text-tertiary` for text on `tile` or lighter grounds; it is for non-essential labels on black.",
+      "**Don't** replace the system font stack with a web display face."
     ]
   }
 }

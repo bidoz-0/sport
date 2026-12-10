@@ -39,6 +39,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 - Dettes de style relevées par l'auteur du DESIGN.md :
   - les dettes de l'ancien style (`.seg` en double usage, tailles de titres dans `app.js`) ont été réglées par la refonte ;
   - pas de score de forme en anneau : le moteur ne calcule pas de score et le prototype n'invente pas de métrique. À décider pour la vraie appli ;
+  - petits écarts notés dans `DESIGN.md` : l'orange sert aussi aux bulles de l'utilisateur dans le Coach et à la barre d'étapes du questionnaire ; le gris le plus clair (#6e6e73) manque de contraste sur les tuiles et les onglets inactifs ;
   - pistes relevées par le relecteur, au niveau Strava/Garmin : tours par km dans le Bilan, bloc en cours et temps restant dans le mode séance, jauge de volume dans « Cette semaine ».
 
 ## Prochaine étape
