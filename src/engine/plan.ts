@@ -247,12 +247,12 @@ export function buildPlan(q: Questionnaire, goal: Goal, vdotNow: number, current
     const over = () => weekKm(sessions) - target;
     const long = sessions[q.longDay];
     if (over() > 0 && long?.type === 'long')
-      sessions[q.longDay] = SESSIONS.long(p, Math.max(MIN_LONG_KM, sessionKm(long) - over()), ph, goal.distance);
+      sessions[q.longDay] = SESSIONS.long(p, Math.min(capKm, Math.max(Math.min(MIN_LONG_KM, target), sessionKm(long) - over())), ph, goal.distance);
     for (const d of qDays.slice().reverse()) while (over() > 0 && dropRep(sessions[d]!));
     for (const d of qDays.slice().reverse()) if (over() > 0) delete sessions[d];
     const long2 = sessions[q.longDay];
     if (over() > 0 && long2?.type === 'long')
-      sessions[q.longDay] = SESSIONS.long(p, Math.max(MIN_EASY_KM, sessionKm(long2) - over()), ph, goal.distance);
+      sessions[q.longDay] = SESSIONS.long(p, Math.min(capKm, Math.max(Math.min(MIN_EASY_KM, target), sessionKm(long2) - over())), ph, goal.distance);
 
     // Footings sur les jours restants avec le volume qui reste, puis répartition 80/20.
     // L'allègement 80/20 libère du volume : on remplit à nouveau tant qu'il change quelque chose.
