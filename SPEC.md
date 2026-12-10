@@ -94,9 +94,13 @@ Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardra
 - **PWA** installée sur iPhone (ajout à l'écran d'accueil → notifications push possibles).
 - **Next.js**, hébergé sur **Vercel** (offre gratuite).
 - Base **Supabase** (offre gratuite) : profil, objectif, plan, bilans, historique du coach.
-- Accès protégé par un **mot de passe unique**.
+- Accès protégé par un **mot de passe unique** (variable `ALLURE_PASSWORD`, 12 caractères au moins). Session signée (HMAC-SHA256, `ALLURE_SESSION_SECRET`) dans un cookie `httpOnly`, valable 30 jours. Sans mot de passe configuré, l'accès est fermé. Une seconde d'attente après chaque mauvais mot de passe.
+- Secrets uniquement en variables d'environnement (liste : `.env.example`). Supabase n'est lu et écrit que par le serveur, avec la clé secrète ; la table a la RLS activée sans règle.
+- Tant qu'intervals.icu n'est pas lu, l'appli tourne sur le coureur fictif et l'affiche (« données simulées », écran Réglages). Sans Supabase, l'état est gardé en mémoire et l'appli prévient que rien n'est enregistré.
+- La date du jour suit le fuseau du coureur (`APP_TIMEZONE`, Europe/Paris par défaut), pas celui du serveur.
+- Tâche du matin : `/api/cron/matin`, appelée par Vercel une fois par jour (`vercel.json`, 4 h 30 UTC, à l'heure près sur l'offre gratuite), protégée par `CRON_SECRET`.
 - Français, km, min/km.
-- Code sur **GitHub** (plus tard).
+- Code sur **GitHub** (`bidoz-0/sport`). Étapes de déploiement côté utilisateur : [`docs/mise-en-route.md`](docs/mise-en-route.md).
 
 ## 6. Écrans
 
@@ -107,7 +111,7 @@ Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardra
 5. **Bilan** de séance : prévu vs réalisé, zones, conseil, ressenti
 6. **Coach** : discussion + raccourcis
 7. **Progression** : allures estimées, volume, trajectoire vers l'objectif
-8. *(vraie appli seulement)* **Réglages** : mot de passe, connexion intervals.icu, clé Gemini
+8. *(vraie appli seulement)* **Réglages** : état des connexions (intervals.icu, Gemini, Supabase, tâche du matin), refaire le plan, se déconnecter. Les clés se saisissent dans Vercel, jamais dans l'appli.
 
 ## 7. Style
 

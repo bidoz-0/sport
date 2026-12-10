@@ -4,7 +4,7 @@ Dernière mise à jour : 10 décembre 2026.
 
 ## Où on en est
 
-**Phase actuelle : moteur de règles porté en TypeScript et testé. Le squelette de la vraie appli (Next.js + Supabase) n'est pas commencé.**
+**Phase actuelle : squelette de la vraie appli (Next.js 16 + Supabase) en place, prêt à déployer sur Vercel. Il tourne sur le coureur fictif tant qu'intervals.icu n'est pas lu.**
 
 Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https://claude.ai/artifact/7MHZkMj6fv5GFpwKi3n6fK
 
@@ -43,6 +43,15 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
     - limites de Daniels : seuil ≤ 10 % et fractionné ≤ 8 % du volume de la semaine, sortie longue ≤ 150 min ;
     - la règle des +10 % par semaine est gardée mais présentée comme convention : les études ne montrent pas d'effet net.
 
+12. **Squelette de la vraie appli** (10 décembre) : Next.js 16 (App Router, `src/app/`), qui importe `src/engine/` via `@/engine`.
+    - **Accès** : mot de passe unique, session signée HMAC dans un cookie `httpOnly` de 30 jours ; vérifiée par le proxy (`src/proxy.ts`) puis revérifiée par chaque page et chaque action. Sans mot de passe configuré, l'accès est fermé.
+    - **Écrans** : connexion, Aujourd'hui (séance du jour, forme du jour, adaptation, semaine), Plan (phases, 2 semaines, séances à venir, suite), Progression (temps projeté → objectif, volume, allures), Coach (vide tant que Gemini n'est pas branché), Réglages (état des connexions, refaire le plan, déconnexion). Style repris tel quel du prototype (`src/app/globals.css` = `prototype/app.css` + quelques classes).
+    - **Données** : coureur fictif (`src/lib/data/simulated.ts`), affiché comme tel sur chaque écran. Le plan est construit au premier passage puis gardé ; un plan qui enfreint un garde-fou n'est jamais enregistré.
+    - **Stockage** : Supabase (une table `coach_state`, une ligne, RLS sans règle, clé secrète côté serveur) ; en mémoire si Supabase n'est pas configuré, avec un avertissement à l'écran.
+    - **Tâche du matin** : `/api/cron/matin` (cron Vercel, 1×/jour), protégée par `CRON_SECRET`. Elle calcule la forme du jour ; la notification viendra avec la PWA.
+    - Logique testée d'abord (`src/lib/**/*.test.ts`, 42 tests) : session, connexion, configuration, coureur fictif, point de départ (VDOT, volume, plus longue sortie), création du plan, écran Aujourd'hui, stockage, cron, date du jour à l'heure de Paris. 126 tests en tout. La CI lance aussi `next build`.
+    - Choix faits sans demander : questionnaire du coureur fictif utilisé tant que le vrai questionnaire n'est pas porté ; date du jour en Europe/Paris ; une seconde d'attente après un mauvais mot de passe plutôt qu'un compteur d'essais (pas de stockage partagé gratuit simple).
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.
@@ -66,13 +75,12 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Prochaine étape
 
-1. **Côté utilisateur** :
-   - créer un compte intervals.icu et le relier à Garmin Connect ;
-   - activer l'envoi des séances planifiées vers Garmin ;
-   - générer une clé API intervals.icu ;
-   - générer une clé API Gemini gratuite sur Google AI Studio.
+1. **Côté utilisateur** : suivre [`docs/mise-en-route.md`](docs/mise-en-route.md) (mot de passe et secrets, Vercel, Supabase, intervals.icu relié à Garmin, clé Gemini).
 2. **Côté code** :
-   - ~~écrire `CONTEXT.md`~~ (fait) ; ~~porter le moteur en TypeScript avec des tests~~ (fait) ;
-   - créer le squelette Next.js + Supabase, qui importe `src/engine/` ;
-   - brancher intervals.icu, puis Gemini ;
+   - ~~squelette Next.js + Supabase~~ (fait) ;
+   - lire intervals.icu (activités, sommeil, HRV, FC repos) à la place du coureur fictif, puis écrire les séances dans son calendrier ;
+   - porter le questionnaire et l'écran Objectif du prototype (aujourd'hui, le plan part des réponses du coureur fictif) ;
+   - bilan de séance et ressenti, enregistrés dans Supabase ;
+   - brancher Gemini (coach, bilans rédigés), toujours derrière les garde-fous ;
+   - PWA : icône PNG pour l'écran d'accueil iPhone, notifications push ;
    - finir par une revue de sécurité (`security-review`).
