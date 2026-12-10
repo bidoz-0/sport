@@ -16,7 +16,9 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 - `PRODUCT.md` : la fiche produit lue par le skill impeccable (utilisateur, ton, contraintes).
 - `DESIGN.md` et `.impeccable/design.json` : le système visuel : le style standard des applis de sport, au niveau de Strava et Garmin Connect (tokens, règles, composants).
 - `docs/brief-prototype.md` : le brief UX des écrans.
-- `prototype/` : le prototype publié sur claude.ai. `engine.js` est le moteur de règles, sans DOM, à reprendre tel quel dans la vraie appli.
+- `CONTEXT.md` : le glossaire du domaine (séance, phase, VDOT, garde-fou…). Les noms dans le code et les tests suivent ce vocabulaire.
+- `src/engine/` : le moteur de règles en TypeScript, sans DOM ni réseau, avec ses tests (`npm test`). **C'est la référence** pour la vraie appli.
+- `prototype/` : le prototype publié sur claude.ai. Son `engine.js` est l'ancienne version du moteur ; le moteur TypeScript l'a corrigé sur plusieurs garde-fous (voir `ETAT-DU-PROJET.md`).
 
 ## Règles du projet
 

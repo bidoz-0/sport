@@ -64,6 +64,16 @@ construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
 4. Douleur signalée → séance remplacée par repos ou footing facile ; conseil de consulter si ça persiste.
 5. HRV ou sommeil très mauvais → intensité du jour annulée.
 
+Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardrails.test.ts`, `readiness.test.ts`, `adapt.test.ts`) :
+- Les volumes se comptent sur les **séances réellement prescrites** (somme des km), pas sur une cible théorique. La course de l'objectif n'est pas comptée.
+- Règle 1 : chaque semaine de charge fait au plus +10 % de la **dernière semaine de charge** ; la première semaine se compare au volume actuel du coureur.
+- Règle 2 : au plus 3 semaines de charge d'affilée ; une semaine allégée fait au plus 90 % de la dernière semaine de charge (le moteur vise 80 %) ; une semaine d'affûtage n'en dépasse jamais le volume.
+- Règle 3 : jamais deux séances intenses (qualité ou course) deux jours de suite, y compris du dimanche au lundi suivant. Vaut aussi quand le coureur déplace une séance.
+- Règle 4 : douleur → repos, avec le conseil de consulter si elle dure.
+- Règle 5 : HRV à plus de 2 écarts-types sous la normale de 28 jours, ou nuit de moins de 5 h → repos. HRV entre 1 et 2 écarts-types sous la normale, nuit de moins de 6 h 20 ou charge des 7 jours à plus de 1,3 fois celle des 28 jours → plus aucune minute d'intensité. L'HRV ne compte qu'à partir de 7 jours d'historique.
+- 80/20 : au plus 20 % du temps de course d'une semaine au-dessus de l'allure facile (semaine de course exceptée).
+- Un footing ne dépasse ni la sortie longue de la semaine ni la durée maximale d'une séance.
+
 ## 4. Cerveau
 
 - **Moteur de règles** = cœur, fonctionne seul (plan, allures, adaptations, garde-fous, bilans chiffrés).
