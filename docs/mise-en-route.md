@@ -1,61 +1,40 @@
-# Mise en route de la vraie appli
+# Mise en route
 
-Ce que **toi seul** peux faire, dans l'ordre. Tout est gratuit. Compte environ 30 minutes.
-L'appli marche dès l'étape 2 (avec le coureur fictif) ; chaque étape suivante branche une vraie donnée.
+Trois étapes, toutes gratuites, environ 10 minutes. Il n'y a ni serveur, ni base de données, ni compte à créer chez nous : l'appli est un site statique et tout ce qu'elle garde (clés, plan) reste **sur ton iPhone**.
 
-## 1. Choisir ton mot de passe et générer les secrets
+## 1. Publier l'appli (une seule fois, sur ton ordinateur ou ton téléphone)
 
-- Un mot de passe de **12 caractères au moins** (une phrase de 3-4 mots, par exemple).
-- Deux secrets aléatoires. Sur Mac ou Linux, dans un terminal : `openssl rand -base64 32` (une fois pour `ALLURE_SESSION_SECRET`, une fois pour `CRON_SECRET`). Sinon, n'importe quel générateur de mots de passe, 40 caractères.
+1. Sur GitHub, ouvre le repo `bidoz-0/sport` > **Settings > Pages**.
+2. Dans **Build and deployment > Source**, choisis **GitHub Actions**.
+3. Une fois la PR fusionnée, l'onglet **Actions** publie l'appli tout seul (1 à 2 minutes, et à chaque mise à jour).
 
-Garde-les dans ton gestionnaire de mots de passe. Ne les écris jamais dans le repo (il est public).
+L'adresse est `https://bidoz-0.github.io/sport/`.
 
-## 2. Déployer sur Vercel (offre Hobby, gratuite)
+## 2. Installer sur l'iPhone
 
-1. Va sur [vercel.com](https://vercel.com), connecte-toi avec GitHub.
-2. **Add New… > Project**, choisis le repo `bidoz-0/sport`. Vercel reconnaît Next.js tout seul : ne change rien aux réglages de build.
-3. Avant **Deploy**, ouvre **Environment Variables** et ajoute :
-   - `ALLURE_PASSWORD` : ton mot de passe ;
-   - `ALLURE_SESSION_SECRET` : le premier secret ;
-   - `CRON_SECRET` : le second secret.
-4. **Deploy**. Ouvre l'adresse donnée (`…vercel.app`) sur ton iPhone, entre ton mot de passe.
-5. Dans Safari : **Partager > Sur l'écran d'accueil** pour l'installer comme une appli.
+1. Ouvre l'adresse ci-dessus **dans Safari**.
+2. **Partager > Sur l'écran d'accueil**.
 
-À ce stade, tout est **simulé** (coureur fictif) et **rien n'est enregistré** : l'appli le dit à l'écran.
+L'icône Allure apparaît. À ce stade l'appli tourne sur un **coureur fictif**, et le dit à l'écran.
 
-La tâche du matin tourne seule une fois par jour, entre 5 h 30 et 6 h 30 (heure de Paris, l'hiver) : l'offre gratuite de Vercel ne garantit que l'heure, pas la minute.
-
-## 3. Créer la base Supabase (offre Free)
-
-1. Va sur [supabase.com](https://supabase.com), **New project**. Région : **Europe (Paris ou Francfort)**. Note le mot de passe de la base quelque part (l'appli n'en a pas besoin).
-2. Une fois le projet prêt : **SQL Editor > New query**, colle le contenu de [`supabase/migrations/0001_etat_du_coach.sql`](../supabase/migrations/0001_etat_du_coach.sql), **Run**.
-3. Récupère :
-   - **Project Settings > Data API** : l'URL du projet (`https://xxxx.supabase.co`) → `SUPABASE_URL` ;
-   - **Project Settings > API Keys** : une **clé secrète** (`sb_secret_…`, bouton « Create new secret key » si besoin) → `SUPABASE_SECRET_KEY`. À défaut, l'ancienne clé `service_role` marche aussi.
-4. Dans Vercel : **Settings > Environment Variables**, ajoute les deux, puis **Deployments > … > Redeploy**.
-
-Dans l'appli, **Réglages** doit afficher « Base de données : Branchée ».
-
-L'offre gratuite de Supabase met un projet en pause après une semaine sans activité. La tâche du matin lit la base chaque jour, ce qui l'en empêche.
-
-## 4. Relier ta montre : intervals.icu
+## 3. Relier ta montre (une seule fois)
 
 1. Crée un compte sur [intervals.icu](https://intervals.icu) et relie-le à **Garmin Connect** (Settings > Connections > Garmin). Il importe tes activités, ton sommeil, ton HRV et ta FC de repos.
-2. Dans les réglages de la connexion Garmin, active l'envoi des **séances planifiées** vers la montre (« Upload planned workouts »).
-3. **Settings > Developer Settings** : génère une **API Key** et note ton **Athlete ID** (de la forme `i123456`).
-4. Dans Vercel : `INTERVALS_API_KEY` et `INTERVALS_ATHLETE_ID`, puis Redeploy.
+2. Dans intervals.icu : **Settings > Developer Settings** : génère une **API Key** et note ton **Athlete ID** (de la forme `i123456`).
+3. Dans l'appli : **Réglages**, colle les deux, **Enregistrer et synchroniser**.
 
-L'appli affiche alors « Clé reçue ». La lecture des données est la prochaine étape de code : d'ici là, les données restent simulées.
+Facultatif : une clé Gemini ([Google AI Studio](https://aistudio.google.com), Get API key) à coller au même endroit. Le coach discuté n'est pas encore codé. Sur l'offre gratuite, Google peut utiliser les textes envoyés pour améliorer ses modèles.
 
-## 5. Clé Gemini (coach IA)
+## À savoir
 
-1. Va sur [Google AI Studio](https://aistudio.google.com), **Get API key > Create API key**. L'offre gratuite suffit. Rappel : sur l'offre gratuite, Google peut utiliser les textes envoyés pour améliorer ses modèles.
-2. Dans Vercel : `GEMINI_API_KEY`, puis Redeploy.
+- **Les clés restent sur le téléphone** (stockage de Safari). Elles ne partent qu'à intervals.icu et à Google. Le repo est public : n'y écris jamais de clé.
+- **Les données sont locales** : si tu réinstalles l'appli ou effaces les données de Safari, il faut recoller les clés. Le plan se refait en un bouton.
+- **Pas de tâche du matin** : sans serveur, rien ne tourne quand l'appli est fermée. La synchro se fait à chaque ouverture et avec « Synchroniser maintenant ». Les notifications du matin ne sont pas possibles dans ce montage.
+- Si la synchro affiche « intervals.icu est injoignable » alors que ta connexion marche, c'est que intervals.icu refuse les appels depuis un navigateur (CORS). Le plus petit contournement est un mini-relais gratuit (Cloudflare Workers) ; dis-le et je l'ajoute.
 
 ## Lancer l'appli sur ton ordinateur (facultatif)
 
 ```bash
 npm install
-cp .env.example .env.local   # puis remplis au moins ALLURE_PASSWORD et ALLURE_SESSION_SECRET
-npm run dev                  # http://localhost:3000
+npm run dev      # http://localhost:3000
 ```

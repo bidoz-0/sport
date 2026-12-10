@@ -11,7 +11,7 @@ const TABS = [
 ] as const;
 
 export function TabBar() {
-  const path = usePathname();
+  const path = (usePathname() ?? '/').replace(/(.)\/$/, '$1');
   return (
     <nav className="tabbar" aria-label="Navigation">
       {TABS.map(t => (
