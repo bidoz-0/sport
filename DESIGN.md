@@ -239,9 +239,13 @@ Continuous, iOS-like rounding that tightens as elements nest: cards 14px, primar
 ### Chips
 - **Style:** Card Grey pills (36px, 18px radius), white 15px semibold, horizontally scrolling above the coach composer.
 
-### Segmented choices
-- **Style:** a wrap or 3/5-column grid of Tile Grey 10px-rounded buttons, 44 to 48px tall.
-- **Selected:** white fill, black text, semibold. Used for the post-run feel rating (1 to 5) and every questionnaire choice.
+### Choice controls
+Pick the control by the shape of the choice, never one generic button row:
+- **Segmented control** (`.segmented`): 2 to 5 short, mutually exclusive options. One Card Grey track (12px radius, 3px inset), equal segments 44px tall, unselected labels Secondary Grey 15px semibold; the selected segment is a white thumb (9px radius, soft shadow) with black text. A segment may carry a second line in 13px tabular (ambition: name over time). Used for distance, sessions per week, long-run day, max time, experience, job, ambition, days away.
+- **Checklist** (`.checklist`): longer labels or options with a detail. An iOS Settings grouped list: Card Grey (Tile Grey inside a coach form), 50px rows, inset hairline separators, optional right-aligned detail in Secondary Grey, a white check mark on the selected row. Used for injuries, pain level, session to move and target day.
+- **Week row** (`.week7`): seven round day toggles (up to 48px), single letters L M M J V S D, Card Grey off, white with black letter on. Multi-select; each carries the full day name as its accessible label.
+- **Chips** (`.choices`): fully rounded Tile Grey pills, 40px tall, for quick picks where many short options wrap (pain location). Selected: white fill, black text.
+- **Feel rating:** a 5-column grid of Tile Grey 10px tiles, selected white with black text.
 
 ### Cards / Containers
 - **Corner Style:** 14px.
@@ -272,7 +276,7 @@ An 8-column grid of Tile Grey 8px-rounded slots, 62px tall, each with a short to
 Verdict dot (10px) and word (22px bold) in the readiness colour, a 15px secondary reason, then three tiles (sleep, HRV, 7-day load) with a delta line under each that turns amber when worse.
 
 ### Coach thread
-Coach messages in Card Grey bubbles on the left; any plan change they propose is a separated amber line inside the bubble, and simulated replies carry a 12px tertiary tag. The runner's own messages sit on the right. Known deviation: the build fills them, and the questionnaire progress steps, with Effort Orange, which the Effort Orange Rule does not allow; new surfaces must not copy either.
+Coach messages in Card Grey bubbles on the left; any plan change they propose is a separated amber line inside the bubble, and simulated replies carry a 12px tertiary tag. The runner's own messages sit on the right. Known deviation: the build fills them with Effort Orange, which the Effort Orange Rule does not allow; new surfaces must not copy it. The questionnaire progress steps are white.
 
 ## Do's and Don'ts
 

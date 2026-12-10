@@ -289,19 +289,23 @@ function vCoach() {
 function formHtml(f) {
   if (f.closed) return '';
   if (f.type === 'pain') return '<div class="inlineform" data-f="pain"><b>Où as-tu mal ?</b>' + seg('where', ['Mollet', 'Genou', 'Tibia', 'Pied', 'Hanche', 'Autre'], f.where) +
-    '<b>À quel point ?</b>' + seg('lvl', ['Gêne légère', 'Gêne en courant', 'Je boite'], f.lvl) + '<button class="btn" data-act="pain-ok"' + (f.where && f.lvl ? '' : ' disabled') + '>Prévenir le coach</button></div>';
-  if (f.type === 'away') return '<div class="inlineform" data-f="away"><b>Combien de jours sans courir, à partir de demain ?</b>' + seg('n', ['3', '5', '7', '10', '14'], f.n) + '<button class="btn" data-act="away-ok"' + (f.n ? '' : ' disabled') + '>Adapter le plan</button></div>';
+    '<b>À quel point ?</b>' + seg('lvl', ['Gêne légère', 'Gêne en courant', 'Je boite'], f.lvl, null, 'list') + '<button class="btn" data-act="pain-ok"' + (f.where && f.lvl ? '' : ' disabled') + '>Prévenir le coach</button></div>';
+  if (f.type === 'away') return '<div class="inlineform" data-f="away"><b>Combien de jours sans courir, à partir de demain ?</b>' + seg('n', ['3', '5', '7', '10', '14'], f.n, null, 'seg') + '<button class="btn" data-act="away-ok"' + (f.n ? '' : ' disabled') + '>Adapter le plan</button></div>';
   if (f.type === 'move') {
     const up = upcoming();
     const s = f.id && sessionById(f.id), w = s && weekOf(s.date);
     const free = w ? w.sessions.filter(x => x.type === 'rest' && !x.absent && x.date > todayIso()) : [];
-    return '<div class="inlineform" data-f="move"><b>Quelle séance ?</b>' + seg('id', up.map(x => x.id), f.id, up.map(x => cap(frDate(x.date, { weekday: 'short' })) + ' · ' + x.short)) +
-      (s ? '<b>Vers quel jour ?</b>' + (free.length ? seg('to', free.map(x => x.id), f.to, free.map(x => cap(frDate(x.date, { weekday: 'long' })))) : '<p class="muted">Aucun jour libre cette semaine.</p>') : '') +
+    return '<div class="inlineform" data-f="move"><b>Quelle séance ?</b>' + seg('id', up.map(x => x.id), f.id, up.map(x => [x.short, cap(frDate(x.date, { weekday: 'long', day: 'numeric' }))]), 'list') +
+      (s ? '<b>Vers quel jour ?</b>' + (free.length ? seg('to', free.map(x => x.id), f.to, free.map(x => cap(frDate(x.date, { weekday: 'long', day: 'numeric' }))), 'list') : '<p class="muted">Aucun jour libre cette semaine.</p>') : '') +
       '<button class="btn" data-act="move-ok"' + (f.id && f.to ? '' : ' disabled') + '>Décaler</button></div>';
   }
   return '';
 }
-function seg(name, values, cur, labels) { return '<div class="choices">' + values.map((v, i) => '<button data-seg="' + name + '" data-v="' + esc(v) + '" aria-pressed="' + (cur === v) + '">' + esc(labels ? labels[i] : v) + '</button>').join('') + '</div>'; }
+function seg(name, values, cur, labels, kind) {
+  const lab = i => { const l = labels ? labels[i] : values[i]; return Array.isArray(l) ? '<span>' + esc(l[0]) + '</span><small>' + esc(l[1]) + '</small>' : '<span>' + esc(l) + '</span>'; };
+  const cls = kind === 'seg' ? 'segmented' : kind === 'list' ? 'checklist' : 'choices';
+  return '<div class="' + cls + '"' + (kind === 'seg' ? ' style="--n:' + values.length + '"' : '') + ' role="group">' + values.map((v, i) => '<button type="button" data-seg="' + name + '" data-v="' + esc(v) + '" aria-pressed="' + (cur === v) + '">' + lab(i) + (kind === 'list' ? ico('check', 'tick') : '') + '</button>').join('') + '</div>';
+}
 function upcoming() { return allSessions().filter(s => s.date >= todayIso() && s.type !== 'rest' && s.type !== 'race' && !S.done[s.id]).slice(0, 5); }
 function openForm(type, extra) { S.chat.forEach(m => { if (m.form) m.form.closed = true; }); S.chat.push({ form: Object.assign({ type }, extra || {}) }); }
 function liveForm() { const m = S.chat.slice().reverse().find(m => m.form && !m.form.closed); return m && m.form; }
@@ -402,23 +406,23 @@ function vOnboard() {
   h += '<div class="steps" aria-label="Étape ' + st + ' sur 4">' + [1, 2, 3, 4].map(i => '<i class="' + (i <= st ? 'on' : '') + '"></i>').join('') + '</div>';
   if (st === 1) {
     h += '<h1>Ton objectif</h1><p class="prefill">' + ico('flask') + 'Pré-rempli avec le coureur fictif. Change ce que tu veux.</p>';
-    h += q('Sur quelle distance veux-tu progresser ?', seg('distance', ['5k', '10k', 'semi', 'marathon'], p.distance, ['5 km', '10 km', 'Semi', 'Marathon']));
+    h += q('Sur quelle distance veux-tu progresser ?', seg('distance', ['5k', '10k', 'semi', 'marathon'], p.distance, ['5 km', '10 km', 'Semi', 'Marathon'], 'seg'));
     h += q('Une course précise en vue ?', '<input type="date" data-field="raceDate" value="' + esc(p.raceDate) + '" aria-label="Date de la course">', 'Laisse vide : l’appli te proposera une date.');
   } else if (st === 2) {
     h += '<h1>Ton rythme</h1>';
-    h += q('Combien de séances par semaine ?', seg('freq', ['3', '4', '5', '6'], String(p.freq)));
-    h += q('Quels jours peux-tu courir ?', '<div class="choices">' + E.DAYS.map((d, i) => '<button data-day="' + i + '" aria-pressed="' + p.days.includes(i) + '">' + cap(d) + '</button>').join('') + '</div>', p.days.length !== p.freq ? 'Choisis ' + p.freq + ' jours (' + p.days.length + ' sélectionnés).' : '');
-    h += q('Jour de la sortie longue', seg('longDay', p.days.map(String), String(p.longDay), p.days.map(d => cap(E.DAYS[d]))));
-    h += q('Temps max par séance', seg('maxMin', ['60', '75', '100', '130'], String(p.maxMin), ['1 h', '1 h 15', '1 h 40', '2 h 10']));
+    h += q('Combien de séances par semaine ?', seg('freq', ['3', '4', '5', '6'], String(p.freq), null, 'seg'));
+    h += q('Quels jours peux-tu courir ?', '<div class="week7" role="group" aria-label="Jours de course">' + E.DAYS.map((d, i) => '<button type="button" data-day="' + i + '" aria-pressed="' + p.days.includes(i) + '" aria-label="' + DAYS_FULL[i] + '">' + DAY_LETTER[i] + '</button>').join('') + '</div>', p.days.length !== p.freq ? 'Choisis ' + p.freq + ' jours (' + p.days.length + ' sélectionnés).' : '');
+    h += q('Jour de la sortie longue', seg('longDay', p.days.map(String), String(p.longDay), p.days.map(d => cap(E.DAYS[d])), 'seg'));
+    h += q('Temps max par séance', seg('maxMin', ['60', '75', '100', '130'], String(p.maxMin), ['1 h', '1 h 15', '1 h 40', '2 h 10'], 'seg'));
   } else if (st === 3) {
     h += '<h1>Ton historique</h1>';
-    h += q('Depuis quand cours-tu régulièrement ?', seg('experience', ['debut', '1-2', '3-5', '5+'], p.experience, ['< 1 an', '1–2 ans', '3–5 ans', '5 ans +']));
+    h += q('Depuis quand cours-tu régulièrement ?', seg('experience', ['debut', '1-2', '3-5', '5+'], p.experience, ['< 1 an', '1–2 ans', '3–5 ans', '5 ans +'], 'seg'));
     h += q('Ta meilleure perf récente', '<div class="twocol"><select data-field="record" aria-label="Distance"><option value="5k"' + (p.record === '5k' ? ' selected' : '') + '>5 km</option><option value="10k"' + (p.record === '10k' ? ' selected' : '') + '>10 km</option></select><input type="text" inputmode="numeric" data-field="recordTime" value="' + esc(p.recordTime) + '" aria-label="Temps (min:s)"></div>', 'Elle sert à estimer ton niveau, avec tes données de montre.');
   } else {
     h += '<h1>Santé et contexte</h1>';
-    h += q('Blessures passées ou actuelles', seg('injury', ['Aucune', 'Périostite (2025)', 'Genou', 'Tendon d’Achille'], p.injuries[0] || 'Aucune'));
+    h += q('Blessures passées ou actuelles', seg('injury', ['Aucune', 'Périostite (2025)', 'Genou', 'Tendon d’Achille'], p.injuries[0] || 'Aucune', null, 'list'));
     h += q('Autres sports', '<input type="text" data-field="otherSports" value="' + esc(p.otherSports) + '" aria-label="Autres sports">');
-    h += q('Au travail, tu es plutôt…', seg('job', ['assis', 'debout', 'physique'], p.job, ['Assis', 'Debout', 'Physique']));
+    h += q('Au travail, tu es plutôt…', seg('job', ['assis', 'debout', 'physique'], p.job, ['Assis', 'Debout', 'Physique'], 'seg'));
     h += '<div class="q toggles"><label class="toggle"><span>Accès à une piste</span><input type="checkbox" data-check="track"' + (p.track ? ' checked' : '') + '></label><label class="toggle"><span>Des côtes près de chez toi</span><input type="checkbox" data-check="hills"' + (p.hills ? ' checked' : '') + '></label></div>';
   }
   const ok = st !== 2 || p.days.length === p.freq;
@@ -441,7 +445,7 @@ function vGoal() {
   h += '<p class="basis">D’après ton 5 km du ' + esc(frDate(best.date, { day: 'numeric', month: 'long' })) + ' en ' + E.fmtTime(best.best5k) + ' et ' + Math.round(recentKm()) + ' km/semaine sur les 3 dernières semaines (données simulées).</p>';
   h += '<div class="goalbig"><span class="num">' + E.fmtTime(g.time) + '</span><p class="what">Objectif proposé sur ' + d.label + ', ' + esc(frDate(E.iso(end), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div>';
   h += '<p class="basis">Soit ' + E.fmtTime(g.now - g.time) + ' de mieux en ' + weeks + ' semaines, à ' + p.freq + ' séances par semaine. ' + (S.ambition === 'ambitieux' ? 'Ambitieux : demande une progression sans accroc.' : S.ambition === 'prudent' ? 'Prudent : marge confortable.' : 'Réaliste pour ton ancienneté.') + '</p>';
-  h += q('Niveau d’ambition', '<div class="three">' + seg('ambition', ['prudent', 'propose', 'ambitieux'], S.ambition, opts.map(o => (o.ambition === 'propose' ? 'Proposé' : cap(o.ambition)) + ' ' + E.fmtTime(o.time))) + '</div>');
+  h += q('Niveau d’ambition', seg('ambition', ['prudent', 'propose', 'ambitieux'], S.ambition, opts.map(o => [o.ambition === 'propose' ? 'Proposé' : cap(o.ambition), E.fmtTime(o.time)]), 'seg'));
   h += q('Durée de préparation', '<div class="stepper"><button class="icon-btn" data-act="wk-" aria-label="Une semaine de moins">' + ico('minus') + '</button><output>' + weeks + ' semaines</output><button class="icon-btn" data-act="wk+" aria-label="Une semaine de plus">' + ico('plus') + '</button></div>');
   const ph = E.phasesFor(weeks, p.distance);
   h += '<div class="phases" style="margin-top:22px">' + ph.map(x => '<div style="--w:' + x.weeks + '"><div class="bar" style="background:var(--text-3)"></div><span>' + x.label + ' · ' + x.weeks + '</span></div>').join('') + '</div>';

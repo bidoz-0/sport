@@ -258,11 +258,35 @@ textarea:focus, input:focus, select:focus { outline: none; box-shadow: 0 0 0 2px
 .sendrow .icon-btn { width: 44px; height: 44px; background: var(--effort); color: #fff; }
 .sendrow .icon-btn svg { width: 20px; height: 20px; }
 .inlineform { padding: 14px; background: var(--card); border-radius: var(--r-card); display: grid; gap: 12px; }
-.choices { display: flex; flex-wrap: wrap; gap: 6px; }
-.choices button { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-tile); background: var(--tile); font-size: 15px; font-weight: 500; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--tile); font-size: 15px; font-weight: 500; transition: background .15s, color .15s; }
 .choices button[aria-pressed=true] { background: var(--text); color: #000; font-weight: 600; }
-.three .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.three .choices button { padding: 8px 4px; line-height: 1.25; }
+
+/* Contrôle segmenté iOS : une piste, un curseur blanc */
+.segmented { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: var(--card); }
+.segmented button { display: grid; place-content: center; gap: 1px; min-height: 44px; padding: 4px 2px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font-size: 15px; font-weight: 600; line-height: 1.15; white-space: nowrap; transition: background .2s var(--ease), color .2s; }
+.segmented button small { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.segmented button[aria-pressed=true] { background: var(--text); color: #000; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.segmented button[aria-pressed=true] small { color: #3a3a3c; }
+.segmented button:active:not([aria-pressed=true]) { background: var(--tile); }
+
+/* Liste groupée avec coche, style Réglages iOS */
+.checklist { display: grid; border-radius: var(--r-card); background: var(--card); overflow: hidden; }
+.checklist button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 16px; border: 0; background: transparent; text-align: left; font-size: 17px; position: relative; }
+.checklist button + button::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.checklist button span { flex: 1; }
+.checklist button small { color: var(--text-2); font-size: 15px; }
+.checklist .tick { width: 20px; height: 20px; stroke-width: 2.4; color: var(--text); opacity: 0; }
+.checklist button[aria-pressed=true] .tick { opacity: 1; }
+.checklist button[aria-pressed=true] span { font-weight: 600; }
+.checklist button:active { background: var(--tile); }
+.inlineform .checklist { background: var(--tile); }
+.inlineform .checklist button + button::before { border-color: rgba(84, 84, 88, .8); }
+
+/* Jours de la semaine : 7 pastilles rondes */
+.week7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.week7 button { aspect-ratio: 1; max-width: 48px; width: 100%; justify-self: center; border: 0; border-radius: 50%; background: var(--card); color: var(--text-2); font-size: 16px; font-weight: 600; transition: background .15s, color .15s; }
+.week7 button[aria-pressed=true] { background: var(--text); color: #000; }
 .coach-pad { height: 140px; }
 
 /* ---------- Progression ---------- */
@@ -288,7 +312,7 @@ textarea:focus, input:focus, select:focus { outline: none; box-shadow: 0 0 0 2px
 /* ---------- Questionnaire ---------- */
 .steps { display: flex; gap: 4px; margin: 4px 0 18px; }
 .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--tile); }
-.steps i.on { background: var(--effort); }
+.steps i.on { background: var(--text); }
 .q { margin-top: 22px; }
 .q > .ql { display: block; font-weight: 600; margin-bottom: 10px; }
 .q > .qh { display: block; color: var(--text-2); font-size: 15px; margin: -6px 0 10px; }

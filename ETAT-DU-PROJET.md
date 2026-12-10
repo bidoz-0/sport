@@ -21,6 +21,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
    - le vrai moteur de règles dans `engine.js` : VDOT Daniels, allures, 80/20, phases, garde-fous, forme du jour, adaptation, bilan ;
    - données et textes IA simulés.
 7. **Refonte visuelle** (10 décembre) : fond noir, cartes grises, police système iOS. L'orange est réservé à l'effort, à l'action principale et à l'onglet actif. Revue de fin impeccable : une série de 7 corrections, puis verdict « ship ».
+7 bis. **Menus modernisés** (retour de l'utilisateur sur iPhone) : contrôles segmentés iOS (distance, séances, durée, ambition…), liste avec coche façon Réglages (blessures, douleur, séance à décaler), 7 pastilles rondes pour les jours. La barre d'étapes du questionnaire passe en blanc. La page ne se dessine plus sous la barre de l'appli Claude.
 8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
 
 ## Décisions clés (le détail est dans SPEC.md)
@@ -39,7 +40,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 - Dettes de style relevées par l'auteur du DESIGN.md :
   - les dettes de l'ancien style (`.seg` en double usage, tailles de titres dans `app.js`) ont été réglées par la refonte ;
   - pas de score de forme en anneau : le moteur ne calcule pas de score et le prototype n'invente pas de métrique. À décider pour la vraie appli ;
-  - petits écarts notés dans `DESIGN.md` : l'orange sert aussi aux bulles de l'utilisateur dans le Coach et à la barre d'étapes du questionnaire ; le gris le plus clair (#6e6e73) manque de contraste sur les tuiles et les onglets inactifs ;
+  - petits écarts notés dans `DESIGN.md` : l'orange sert aussi aux bulles de l'utilisateur dans le Coach ; le gris le plus clair (#6e6e73) manque de contraste sur les tuiles et les onglets inactifs ;
   - pistes relevées par le relecteur, au niveau Strava/Garmin : tours par km dans le Bilan, bloc en cours et temps restant dans le mode séance, jauge de volume dans « Cette semaine ».
 
 ## Prochaine étape
