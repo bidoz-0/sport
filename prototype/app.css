@@ -379,3 +379,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
   .tabbar { grid-template-columns: repeat(4, 120px); justify-content: center; }
 }
 .goalline .muted { display: block; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.card-head h2 { margin: 0; }
+.card-head .num { color: var(--text-2); font-size: 15px; white-space: nowrap; }
+.card-head .num b { color: var(--text); font-size: 17px; }
+.legend-d { margin-top: 12px; }
+.legend-d summary { display: inline-flex; align-items: center; min-height: 36px; color: var(--text-2); font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.legend-d summary::-webkit-details-marker { display: none; }
+.legend-d summary::after { content: "+"; margin-left: 6px; font-weight: 400; }
+.legend-d[open] summary::after { content: "−"; }
+.legend-d .lanecodes { margin-top: 4px; }

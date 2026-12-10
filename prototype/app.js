@@ -166,29 +166,29 @@ function vToday() {
   if (change) {
     h += '<div class="changed"><h3>Séance modifiée ce matin</h3><div class="swap"><s>' + esc(change.before.title) + '</s>' + ico('arrow') + '<span>' + esc(change.after.title) + '</span></div>' + (change.reason.replace(r.reason, '').trim() ? '<p>' + esc(change.reason.replace(r.reason, '').trim()) + '</p>' : '') + '</div>';
   }
-  const when = '<p class="today-head">' + esc(cap(frDate(iso))) + (w ? ' · ' + esc(phase) + ', semaine ' + (w.index + 1) + ' sur ' + S.plan.weeks.length : '') + '</p>';
+  const when = '<p class="today-head">' + esc(cap(frDate(iso, { weekday: 'long', day: 'numeric', month: 'short' }))) + '</p>';
   const s = session;
   h += '<section class="card" aria-label="Séance du jour">' + when;
   if (!s || s.type === 'rest') {
-    h += '<h2 class="session-title">Repos</h2><p class="pace-caption">' + (change ? 'Récupération : c’est là que la forme revient. ' : 'Pas de course prévue. ') + esc(nextSessionText()) + '</p>';
+    h += '<h2 class="session-title">Repos</h2><p class="pace-caption">' + esc(nextSessionText()) + '</p>';
   } else {
     const kp = keyPace(s);
     h += '<h2 class="session-title">' + esc(s.title) + '</h2>';
     h += '<div class="pace-hero' + (kp.hard ? ' intense' : '') + '"><span class="num">' + kp.text + '</span><span class="unit">/km</span></div>';
-    h += '<p class="pace-caption">' + (kp.hard ? 'Allure <b>' + KIND_LABEL[kp.kind] + '</b> pour les blocs orange, le reste en facile ' + paceTxt(pacesNow().E) : 'Allure facile : tu dois pouvoir parler en courant') + '</p>';
+
     h += track(s, 1, { draw: true }) + legend(s);
     h += '<div class="facts">' + fact('Distance', km1(s.km), 'km') + fact('Durée', Math.round(s.min), 'min') + (doneToday ? fact('Statut', 'Faite', '', 'ok') : '') + '</div>';
     if (!doneToday) h += '<button class="btn block cta" data-act="runmode">' + ico('play') + 'Démarrer la séance</button>';
   }
   h += '</section>';
   const dH = r.hrv - r.hrvMean, normSleep = S.history.days.slice(-29, -1).reduce((a, d) => a + d.sleep, 0) / 28, dS = r.sleep - normSleep;
-  h += '<section class="card" aria-label="Forme du jour"><div class="verdict v-' + r.verdict + '"><span class="dot"></span><b>' + VERDICT[r.verdict] + '</b></div><p class="verdict-reason">' + esc(r.reason) + '</p><dl class="readiness">' +
-    '<div><dt>Sommeil</dt><dd>' + E.fmtH(r.sleep).replace(' h ', '<small> h </small>') + '</dd><span class="delta' + (dS < -0.7 ? ' bad' : '') + '">' + (dS >= 0 ? '+' : '−') + E.fmtH(Math.abs(dS)).replace(/^0 h /, '') + (Math.abs(dS) < 1 ? ' min' : '') + ' vs normale</span></div>' +
-    '<div><dt>HRV</dt><dd>' + Math.round(r.hrv) + '<small> ms</small></dd><span class="delta' + (r.hrvZ < -1 ? ' bad' : '') + '">' + (dH >= 0 ? '+' : '−') + Math.abs(Math.round(dH)) + ' vs normale</span></div>' +
+  h += '<section class="card" aria-label="Forme du jour"><div class="verdict v-' + r.verdict + '"><span class="dot"></span><b>' + VERDICT[r.verdict] + '</b></div>' + (r.verdict !== 'pret' ? '<p class="verdict-reason">' + esc(r.reason) + '</p>' : '') + '<dl class="readiness">' +
+    '<div><dt>Sommeil</dt><dd>' + E.fmtH(r.sleep).replace(' h ', '<small> h </small>') + '</dd><span class="delta' + (dS < -0.7 ? ' bad' : '') + '">' + (dS >= 0 ? '+' : '−') + E.fmtH(Math.abs(dS)).replace(/^0 h /, '') + (Math.abs(dS) < 1 ? ' min' : '') + '</span></div>' +
+    '<div><dt>HRV</dt><dd>' + Math.round(r.hrv) + '<small> ms</small></dd><span class="delta' + (r.hrvZ < -1 ? ' bad' : '') + '">' + (dH >= 0 ? '+' : '−') + Math.abs(Math.round(dH)) + ' ms</span></div>' +
     '<div><dt>Charge 7 j</dt><dd>×' + r.ratio.toFixed(2).replace('.', ',') + '</dd><span class="delta' + (r.ratio > 1.3 ? ' bad' : '') + '">' + (r.ratio > 1.3 ? 'élevée' : r.ratio < 0.8 ? 'basse' : 'normale') + '</span></div></dl></section>';
   if (w) {
     const doneKm = w.sessions.filter(x => S.done[x.id]).reduce((a, x) => a + S.done[x.id].actual.km, 0);
-    h += '<section class="section"><h2>Cette semaine</h2>' + lanes([w], w.index, true) + LANEKEY + '<p class="here">' + km1(doneKm) + ' km faits sur ' + Math.round(w.km) + ' prévus' + (w.recovery ? ' · semaine allégée' : '') + '</p></section>';
+    h += '<section class="section"><div class="card-head"><h2>Cette semaine</h2><span class="num"><b>' + km1(doneKm) + '</b> / ' + Math.round(w.km) + ' km</span></div>' + lanes([w], w.index, true) + '</section>';
   }
   return h;
 }
@@ -225,17 +225,16 @@ function vPlan() {
   h += '<section class="card"><div class="goalline"><span class="num">' + E.fmtTime(g.time) + '</span> <span class="muted">sur ' + E.DIST[g.distance].label + ', ' + esc(frDate(end.date, { weekday: 'long', day: 'numeric', month: 'short' })) + '</span></div>';
   let acc = 0;
   h += '<div class="phases">' + S.plan.phases.map(p => { const st = wi >= acc + p.weeks ? 'done' : wi >= acc ? 'on' : ''; acc += p.weeks; return '<div class="' + st + '" style="--w:' + p.weeks + '"><div class="bar"></div><span>' + p.label + ' · ' + p.weeks + '</span></div>'; }).join('') + '</div>';
-  h += '<p class="here">Tu es en semaine ' + (wi + 1) + ' sur ' + S.plan.weeks.length + '. Prochaine replanification lundi.</p></section>';
+  h += '<p class="here">Semaine ' + (wi + 1) + ' sur ' + S.plan.weeks.length + '</p></section>';
   const two = S.plan.weeks.slice(wi, wi + 2);
   h += '<section class="section"><h2>Les deux semaines à venir</h2>' + lanes(two, wi) +
-    '<div class="lanecodes"><span><b>F</b> footing</span><span><b>LD</b> + lignes droites</span><span><b>S</b> seuil</span><span><b>V</b> VMA</span><span><b>SL</b> sortie longue</span><span><b>C</b> course</span></div>' + LANEKEY;
+    '<details class="legend-d"><summary>Légende</summary><div class="lanecodes"><span><b>F</b> footing</span><span><b>LD</b> + lignes droites</span><span><b>S</b> seuil</span><span><b>V</b> VMA</span><span><b>SL</b> sortie longue</span><span><b>C</b> course</span></div>' + LANEKEY + '</details>';
   const sel = S.selDay && sessionById(S.selDay);
   if (sel) h += detail(sel);
-  else h += '<p class="here">Touche une séance pour voir son détail.</p>';
   h += '</section>';
   const rest = S.plan.weeks.slice(wi + 2), max = Math.max(...S.plan.weeks.map(w => w.km));
   if (rest.length) {
-    h += '<section class="section"><h2>Ensuite</h2><p class="muted small">Détaillées deux semaines à l’avance, selon ta forme du moment.</p><div class="future">' + rest.map(w => {
+    h += '<section class="section"><h2>Ensuite</h2><div class="future">' + rest.map(w => {
       const race = w.sessions.some(s => s.type === 'race');
       return '<div class="fweek"><span class="n">' + (w.index + 1) + '</span><span><span class="vol ' + (race ? 'race' : w.recovery ? 'rec' : w.taper ? 'tap' : '') + '" style="display:block;width:' + Math.round(w.km / max * 100) + '%"></span></span><span class="km">' + Math.round(w.km) + ' <small>km' + (w.recovery ? ' · allégée' : race ? ' · course' : '') + '</small></span></div>';
     }).join('') + '</div></section>';
@@ -262,11 +261,10 @@ function vReview() {
   h += '<dl class="stats"><div><dt>Distance</dt><dd>' + km1(d.actual.km) + '<small> km</small></dd></div><div><dt>Durée</dt><dd>' + Math.round(d.actual.min) + '<small> min</small></dd></div><div><dt>Allure</dt><dd>' + E.fmtPace(d.actual.avgPace) + '<small> /km</small></dd></div><div><dt>FC moy.</dt><dd>' + d.actual.avgHr + '<small> bpm</small></dd></div></dl>';
   const grp = rv.rows.filter(r => r.plan.kind !== 'REC');
   h += '<section class="section"><h2>Prévu et réalisé</h2>' + (grp.length > 1 ? track(s, 1, { small: true }) + '<table style="margin-top:14px">' : '<table>') + '<thead><tr><th>Bloc</th><th class="r">Visé</th><th class="r">Réalisé</th></tr></thead><tbody>' +
-    grp.map(r => '<tr><td>' + esc(r.plan.kind === 'E' ? r.plan.label : KIND_LABEL[r.plan.kind] + ' ' + r.plan.label) + '</td><td class="r">' + (r.plan.pace ? paceTxt(r.plan.pace) : '—') + '</td><td class="r st-' + r.status + '">' + E.fmtPace(r.act.pace) + (r.status !== 'ok' ? '<small>' + (r.status === 'fast' ? 'trop vite' : 'trop lent') + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' +
-    '<div class="keyline"><span class="st-ok">vert : dans la fourchette</span><span>ambre : hors fourchette, l’écart est écrit dessous</span></div></section>';
+    grp.map(r => '<tr><td>' + esc(r.plan.kind === 'E' ? r.plan.label : KIND_LABEL[r.plan.kind] + ' ' + r.plan.label) + '</td><td class="r">' + (r.plan.pace ? paceTxt(r.plan.pace) : '—') + '</td><td class="r st-' + r.status + '">' + E.fmtPace(r.act.pace) + (r.status !== 'ok' ? '<small>' + (r.status === 'fast' ? 'trop vite' : 'trop lent') + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' + '</section>';
   h += '<section class="section"><h2>Zones cardio</h2><div class="zones">' + rv.zones.map((z, i) => '<div class="zone' + (i >= 3 ? ' hi' : '') + '"><span class="z">Z' + (i + 1) + '</span><span class="bar"><i style="--w:' + Math.round(z * 100) + '%"></i></span><span class="p">' + Math.round(z * 100) + ' %</span></div>').join('') + '</div></section>';
   h += '<section class="section"><h2>Le coach</h2><ul class="coachsays">' + rv.lines.map(l => '<li>' + esc(l) + '</li>').join('') + '<li><b>' + esc(rv.impact) + '</b></li></ul><p class="simnote">' + ico('flask') + 'Texte simulé : rédigé par Gemini dans la vraie appli.</p></section>';
-  h += '<section class="section"><h2>Ton ressenti</h2><p class="muted small feel-hint">Effort perçu sur toute la séance.</p><div class="feel" role="group" aria-label="Effort de 1 à 10">' +
+  h += '<section class="section"><h2>Ton ressenti</h2><div class="feel" role="group" aria-label="Effort de 1 à 10">' +
     Array.from({ length: 10 }, (_, i) => '<button data-feel="' + (i + 1) + '" aria-pressed="' + (d.feel === i + 1) + '">' + (i + 1) + '</button>').join('') + '</div><div class="feel-scale"><span>1 · très facile</span><span>10 · maximal</span></div>' +
     '<textarea id="comment" placeholder="Jambes lourdes, point de côté, météo…">' + esc(d.comment || '') + '</textarea>' +
     '<button class="btn block save-feel" data-act="savefeel"' + (d.feel ? '' : ' disabled') + '>Enregistrer le ressenti</button>' +
@@ -365,8 +363,8 @@ function vProg() {
   for (let i = wks; i >= 1; i--) hist.push(S.vdotNow - (i * 0.17) + Math.sin(i) * 0.12);
   let h = topbar('Progression');
   h += '<section class="card"><div class="finding"><span class="num">' + E.fmtTime(now) + '</span><span class="arrow">' + ico('arrow') + '</span><span class="num goal">' + E.fmtTime(g.time) + '</span></div>';
-  h += '<p class="finding-note">Temps projeté aujourd’hui sur ' + d.label + ', et ta cible. Écart : ' + E.fmtTime(now - g.time) + ' à gagner en ' + g.weeks + ' semaines.</p></section>';
-  h += '<section class="section"><h2>VDOT</h2><p class="muted small">Ton niveau aérobie estimé, d’où découlent toutes tes allures.</p><div class="fig" id="vdotfig" data-hist="' + hist.map(x => x.toFixed(2)).join(',') + '"><svg></svg></div>' +
+  h += '<p class="finding-note">Projeté aujourd’hui → objectif sur ' + d.label + '</p></section>';
+  h += '<section class="section"><h2>VDOT</h2><div class="fig" id="vdotfig" data-hist="' + hist.map(x => x.toFixed(2)).join(',') + '"><svg></svg></div>' +
     '<div class="keyline"><span><i></i>8 dernières semaines</span><span><i class="dash"></i>trajectoire vers la cible</span></div></section>';
   const pastKm = []; const t = E.parseIso(todayIso());
   for (let i = 8; i >= 1; i--) { const a = E.iso(E.addDays(t, -i * 7)), b = E.iso(E.addDays(t, -(i - 1) * 7)); pastKm.push(S.history.runs.filter(r => r.date >= a && r.date < b).reduce((x, r) => x + r.km, 0)); }
@@ -375,9 +373,9 @@ function vProg() {
   h += '<section class="section"><h2>Volume hebdo</h2><div class="vols" style="--n:' + all.length + '" role="img" aria-label="Volume des 8 dernières semaines puis des 6 prochaines">' + all.map((k, i) => '<div class="' + (i >= pastKm.length ? (i === pastKm.length ? 'now' : 'plan') : '') + '" style="--h:' + Math.round(k / max * 100) + '%">' + (i === pastKm.length || i === lastRace ? '<span class="vk">' + Math.round(k) + '</span>' : '') + '</div>').join('') + '</div>' +
     '<div class="vols-x" style="--n:' + all.length + '"><span style="grid-column:1/5">−8 sem.</span><span style="grid-column:' + (pastKm.length + 1) + '/span 3">cette sem.</span><span style="grid-column:' + (all.length - 2) + '/span 3;text-align:right">+5 sem.</span></div><div class="keyline"><span><i class="box"></i>réalisé</span><span><i class="boxd"></i>prévu (km)</span></div></section>';
   const p = E.paces(S.vdotNow);
-  h += '<section class="section"><h2>Tes allures</h2><table><thead><tr><th>Allure</th><th>Sert à</th><th class="r">min/km</th></tr></thead><tbody>' +
+  h += '<section class="section"><h2>Tes allures</h2><table><thead><tr><th>Allure</th><th class="r">min/km</th></tr></thead><tbody>' +
     [['Facile', 'footings, sortie longue', paceTxt(p.E)], ['Marathon', 'fin de sortie longue', E.fmtPace(p.M)], ['Seuil', 'blocs de 6 à 20 min', E.fmtPace(p.T)], ['VMA', 'fractions de 2 à 5 min', E.fmtPace(p.I)], ['Vite', 'lignes droites', E.fmtPace(p.R)]]
-      .map(r => '<tr><td><b>' + r[0] + '</b></td><td class="muted">' + r[1] + '</td><td class="r">' + r[2] + '</td></tr>').join('') + '</tbody></table></section>';
+      .map(r => '<tr><td><b>' + r[0] + '</b></td><td class="r">' + r[2] + '</td></tr>').join('') + '</tbody></table></section>';
   return h;
 }
 function drawVdot() {
@@ -405,9 +403,9 @@ function vOnboard() {
   let h = '<header class="topbar"><div class="brand">Allure</div><button class="icon-btn" data-act="demo" aria-label="Panneau démo">' + ico('flask') + '</button></header>';
   h += '<div class="steps" aria-label="Étape ' + st + ' sur 4">' + [1, 2, 3, 4].map(i => '<i class="' + (i <= st ? 'on' : '') + '"></i>').join('') + '</div>';
   if (st === 1) {
-    h += '<h1>Ton objectif</h1><p class="prefill">' + ico('flask') + 'Pré-rempli avec le coureur fictif. Change ce que tu veux.</p>';
+    h += '<h1>Ton objectif</h1><p class="prefill">' + ico('flask') + 'Coureur fictif pré-rempli</p>';
     h += q('Sur quelle distance veux-tu progresser ?', seg('distance', ['5k', '10k', 'semi', 'marathon'], p.distance, ['5 km', '10 km', 'Semi', 'Marathon'], 'seg'));
-    h += q('Une course précise en vue ?', '<input type="date" data-field="raceDate" value="' + esc(p.raceDate) + '" aria-label="Date de la course">', 'Laisse vide : l’appli te proposera une date.');
+    h += q('Une course précise en vue ?', '<input type="date" data-field="raceDate" value="' + esc(p.raceDate) + '" aria-label="Date de la course">', 'Facultatif');
   } else if (st === 2) {
     h += '<h1>Ton rythme</h1>';
     h += q('Combien de séances par semaine ?', seg('freq', ['3', '4', '5', '6'], String(p.freq), null, 'seg'));
@@ -417,7 +415,7 @@ function vOnboard() {
   } else if (st === 3) {
     h += '<h1>Ton historique</h1>';
     h += q('Depuis quand cours-tu régulièrement ?', seg('experience', ['debut', '1-2', '3-5', '5+'], p.experience, ['< 1 an', '1–2 ans', '3–5 ans', '5 ans +'], 'seg'));
-    h += q('Ta meilleure perf récente', '<div class="twocol"><select data-field="record" aria-label="Distance"><option value="5k"' + (p.record === '5k' ? ' selected' : '') + '>5 km</option><option value="10k"' + (p.record === '10k' ? ' selected' : '') + '>10 km</option></select><input type="text" inputmode="numeric" data-field="recordTime" value="' + esc(p.recordTime) + '" aria-label="Temps (min:s)"></div>', 'Elle sert à estimer ton niveau, avec tes données de montre.');
+    h += q('Ta meilleure perf récente', '<div class="twocol"><select data-field="record" aria-label="Distance"><option value="5k"' + (p.record === '5k' ? ' selected' : '') + '>5 km</option><option value="10k"' + (p.record === '10k' ? ' selected' : '') + '>10 km</option></select><input type="text" inputmode="numeric" data-field="recordTime" value="' + esc(p.recordTime) + '" aria-label="Temps (min:s)"></div>');
   } else {
     h += '<h1>Santé et contexte</h1>';
     h += q('Blessures passées ou actuelles', seg('injury', ['Aucune', 'Périostite (2025)', 'Genou', 'Tendon d’Achille'], p.injuries[0] || 'Aucune', null, 'list'));
@@ -442,9 +440,9 @@ function vGoal() {
   const best = S.history.runs.find(r => r.best5k);
   let h = '<header class="topbar"><div class="brand">Allure</div><button class="icon-btn" data-act="demo" aria-label="Panneau démo">' + ico('flask') + '</button></header>';
   h += '<h1>Ton niveau aujourd’hui</h1><dl class="level"><div><dt>VDOT</dt><dd>' + v.toFixed(1).replace('.', ',') + '</dd></div><div><dt>' + cap(d.label) + ' estimé</dt><dd>' + E.fmtTime(g.now) + '</dd></div></dl>';
-  h += '<p class="basis">D’après ton 5 km du ' + esc(frDate(best.date, { day: 'numeric', month: 'long' })) + ' en ' + E.fmtTime(best.best5k) + ' et ' + Math.round(recentKm()) + ' km/semaine sur les 3 dernières semaines (données simulées).</p>';
-  h += '<div class="goalbig"><span class="num">' + E.fmtTime(g.time) + '</span><p class="what">Objectif proposé sur ' + d.label + ', ' + esc(frDate(E.iso(end), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div>';
-  h += '<p class="basis">Soit ' + E.fmtTime(g.now - g.time) + ' de mieux en ' + weeks + ' semaines, à ' + p.freq + ' séances par semaine. ' + (S.ambition === 'ambitieux' ? 'Ambitieux : demande une progression sans accroc.' : S.ambition === 'prudent' ? 'Prudent : marge confortable.' : 'Réaliste pour ton ancienneté.') + '</p>';
+  h += '<p class="basis">5 km en ' + E.fmtTime(best.best5k) + ' · ' + Math.round(recentKm()) + ' km/sem. · données simulées</p>';
+  h += '<div class="goalbig"><span class="num">' + E.fmtTime(g.time) + '</span><p class="what">' + cap(d.label) + ' · ' + esc(frDate(E.iso(end), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) + '</p></div>';
+  h += '<p class="basis">' + E.fmtTime(g.now - g.time) + ' de mieux en ' + weeks + ' semaines</p>';
   h += q('Niveau d’ambition', seg('ambition', ['prudent', 'propose', 'ambitieux'], S.ambition, opts.map(o => [o.ambition === 'propose' ? 'Proposé' : cap(o.ambition), E.fmtTime(o.time)]), 'seg'));
   h += q('Durée de préparation', '<div class="stepper"><button class="icon-btn" data-act="wk-" aria-label="Une semaine de moins">' + ico('minus') + '</button><output>' + weeks + ' semaines</output><button class="icon-btn" data-act="wk+" aria-label="Une semaine de plus">' + ico('plus') + '</button></div>');
   const ph = E.phasesFor(weeks, p.distance);
@@ -464,7 +462,7 @@ function runmode() {
       const hard = HARD.includes(g.kind);
       const what = g.reps > 1 ? cap(KIND_LABEL[g.kind]) + ' · récup ' + durTxt(g.rec) + ' trot entre chaque' : g.label === 'Échauffement' || g.label === 'Retour au calme' ? g.label : cap(KIND_LABEL[g.kind]);
       return '<div class="rm-row' + (hard ? ' hard' : '') + '"><span class="what">' + esc(what) + '</span><span class="dur num">' + (g.reps > 1 ? g.reps + '×' : '') + durTxt(g.dur) + '</span><span class="pace">' + (g.pace ? paceTxt(g.pace) : E.fmtPace(S.goal.time / (E.DIST[S.goal.distance].m / 1000))) + '<small> /km</small></span></div>';
-    }).join('') + '</div><p class="muted small" style="margin-top:14px">La séance est aussi sur ta montre (envoyée par intervals.icu dans la vraie appli).</p></div>';
+    }).join('') + '</div><p class="muted small" style="margin-top:14px">Aussi envoyée sur ta montre dans la vraie appli.</p></div>';
   document.body.appendChild(el);
   el.querySelector('[data-act=closerun]').focus();
 }

@@ -22,6 +22,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
    - données et textes IA simulés.
 7. **Refonte visuelle** (10 décembre) : fond noir, cartes grises, police système iOS. L'orange est réservé à l'effort, à l'action principale et à l'onglet actif. Revue de fin impeccable : une série de 7 corrections, puis verdict « ship ».
 7 bis. **Menus modernisés** (retour de l'utilisateur sur iPhone) : contrôles segmentés iOS (distance, séances, durée, ambition…), liste avec coche façon Réglages (blessures, douleur, séance à décaler), 7 pastilles rondes pour les jours. La barre d'étapes du questionnaire passe en blanc. La page ne se dessine plus sous la barre de l'appli Claude.
+7 ter. **Épuration** (demande de l'utilisateur : trop de texte) : phrases d'explication retirées ou raccourcies sur tous les écrans, chiffres seuls dans les tuiles de forme, légende du plan repliée, « km faits / prévus » remplacé par « 8,6 / 27 km ». La mention « données simulées » reste visible.
 8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
 
 ## Décisions clés (le détail est dans SPEC.md)
