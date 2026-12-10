@@ -4,7 +4,10 @@ import { addDays, toIso, vdotFromPerformance, type DayMetrics } from '@/engine';
 import type { PastRun, RunnerData } from './types';
 
 const BASE = 'https://intervals.icu/api/v1';
+/** Sommeil et HRV : 8 semaines suffisent pour la normale du coureur. */
 const HISTORY_DAYS = 56;
+/** Courses : 12 mois, pour retrouver un niveau même après une pause. */
+const RUNS_HISTORY_DAYS = 365;
 /** Une course plus courte ne donne pas un VDOT fiable. */
 const MIN_REFERENCE_KM = 3;
 
@@ -51,7 +54,7 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
   const q = `?oldest=${oldest}&newest=${newest}`;
   const id = encodeURIComponent(settings.athleteId);
   const [activities, wellness] = await Promise.all([
-    getJson<Activity>(`${BASE}/athlete/${id}/activities${q}`, settings.intervalsKey, fetchFn),
+    getJson<Activity>(`${BASE}/athlete/${id}/activities?oldest=${toIso(addDays(today, -RUNS_HISTORY_DAYS))}&newest=${newest}`, settings.intervalsKey, fetchFn),
     getJson<Wellness>(`${BASE}/athlete/${id}/wellness${q}`, settings.intervalsKey, fetchFn),
   ]);
 
@@ -67,7 +70,7 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
     runs.push({ date, title: a.name ?? 'Course', km, min, avgPace: min / km, avgHr: a.average_heartrate ?? 0 });
   }
   runs.sort((a, b) => a.date.localeCompare(b.date));
-  if (!runs.length) throw new IntervalsError('Aucune course trouvée dans intervals.icu sur les 8 dernières semaines : il en faut au moins une pour calculer ton niveau.');
+  if (!runs.length) throw new IntervalsError('Aucune course trouvée dans intervals.icu sur les 12 derniers mois : il en faut au moins une pour calculer ton niveau. Importe ton historique Garmin dans intervals.icu (voir docs/mise-en-route.md).');
 
   const known = wellness
     .filter(w => w.sleepSecs && w.hrv)
@@ -85,10 +88,10 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
     days.push({ date, sleep: w.sleepSecs! / 3600, hrv: w.hrv!, rhr: w.restingHR ?? prev.restingHR ?? 0, load: loadByDate.get(date) ?? 0 });
   }
 
-  const best = runs
-    .filter(r => r.km >= MIN_REFERENCE_KM)
-    .map(r => ({ r, vdot: vdotFromPerformance(r.km * 1000, r.min) }))
-    .sort((a, b) => b.vdot - a.vdot)[0];
+  // Niveau : la meilleure course des 8 dernières semaines ; à défaut, la meilleure des 12 mois (borne haute après une pause).
+  const recentSince = toIso(addDays(today, -HISTORY_DAYS));
+  const scored = runs.filter(r => r.km >= MIN_REFERENCE_KM).map(r => ({ r, vdot: vdotFromPerformance(r.km * 1000, r.min) }));
+  const best = (scored.some(x => x.r.date >= recentSince) ? scored.filter(x => x.r.date >= recentSince) : scored).sort((a, b) => b.vdot - a.vdot)[0];
   if (!best) throw new IntervalsError('Aucune course d’au moins 3 km : il en faut une pour calculer ton niveau.');
 
   return {
