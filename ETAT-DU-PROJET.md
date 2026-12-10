@@ -62,6 +62,8 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Points connus à reprendre
 
+- **Corrigé le 10/12 (faible volume)** : les planchers de sortie longue (6 km, 4 km) passaient avant les garde-fous : pour un débutant, le plan dépassait +10 % de la plus longue sortie ou ne baissait pas en semaine allégée. Les planchers sont maintenant plafonnés par le garde-fou 6 et par le volume visé. Test : 1 404 points de départ (2 à 40 km/semaine, 4 distances, 3 à 5 séances).
+
 - Le gain de VDOT par semaine qui sert à proposer l'objectif est une estimation sans source : à recaler sur les vraies données du coureur.
 - Garde-fou « +10 % de volume max » : comparé à la **dernière semaine de charge** (les semaines allégées ne comptent pas). Décision par défaut prise par le coach, l'utilisateur ne souhaitant pas trancher ce point technique ; modifiable (voir `SPEC.md` §3.8).
 - Le prototype (`prototype/engine.js`) garde l'ancien moteur, avec les défauts listés plus haut. À décider : reporter les corrections dans le prototype, ou attendre la vraie appli.

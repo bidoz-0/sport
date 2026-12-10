@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPlan, phasesFor } from './plan';
+import { checkPlan } from './guardrails';
 import { proposeGoal } from './goal';
 import { trainingPaces } from './vdot';
 import { current } from './test-helpers';
@@ -136,5 +137,23 @@ describe('Plan', () => {
       const long = w.sessions.find(s => s.type === 'long')!;
       for (const s of w.sessions) if (s.type === 'easy') expect(s.km).toBeLessThanOrEqual(long.km);
     }
+  });
+});
+
+describe('Coureur à faible volume (débutant, reprise)', () => {
+  it('ne reçoit jamais un plan qui enfreint un garde-fou, quel que soit son point de départ', () => {
+    const failures: string[] = [];
+    for (const distance of ['5k', '10k', 'semi', 'marathon'] as const)
+      for (const freq of [3, 4, 5] as const) {
+        const q: Questionnaire = { distance, experience: '1-2', freq, days: freq === 3 ? [1, 3, 6] : freq === 4 ? [1, 3, 5, 6] : [0, 1, 3, 5, 6], longDay: 6, maxMin: 100 };
+        for (let km = 2; km <= 40; km++)
+          for (const share of [0.3, 0.5, 0.8])
+            for (const vdot of [30, 40, 50]) {
+              const longestRunKm = Math.round(km * share * 10) / 10;
+              const plan = buildPlan(q, proposeGoal(q, vdot), vdot, { weekKm: km, longestRunKm }, START);
+              for (const v of checkPlan(plan)) failures.push(`${distance} ${freq} séances, ${km} km/sem, plus longue ${longestRunKm} km : ${v.message}`);
+            }
+      }
+    expect(failures.slice(0, 5)).toEqual([]);
   });
 });
