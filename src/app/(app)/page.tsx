@@ -1,8 +1,12 @@
 'use client';
+import Link from 'next/link';
+import { useState } from 'react';
 import { formatHours } from '@/engine';
 import { Icon } from '@/components/Icon';
-import { Notices } from '@/components/Notices';
-import { SessionLegend, SessionTrack } from '@/components/SessionTrack';
+import { LaneLegend } from '@/components/LaneLegend';
+import { SyncError } from '@/components/Notices';
+import { RunMode } from '@/components/RunMode';
+import { SessionTrack, StructureList } from '@/components/SessionTrack';
 import { TopBar } from '@/components/TopBar';
 import { WeekLanes } from '@/components/WeekLanes';
 import { todayView } from '@/lib/coach/today';
@@ -13,6 +17,7 @@ const VERDICT = { pret: 'Prêt', prudence: 'Prudence', repos: 'Repos' } as const
 
 export default function TodayPage() {
   const coach = useCoach();
+  const [running, setRunning] = useState(false);
   const { plan } = coach.state;
   const v = todayView(plan, coach.data.days, coach.todayIso);
   const r = v.readiness;
@@ -22,11 +27,11 @@ export default function TodayPage() {
   const normSleep = nights.reduce((a, d) => a + d.sleep, 0) / Math.max(1, nights.length);
   const dS = r.sleep - normSleep;
   const dH = r.hrv - r.hrvMean;
-  const extra = v.adaptation ? v.adaptation.reason.replace(r.reason, '').trim() : '';
 
   return (
     <>
       <TopBar title="Aujourd’hui" simulated={coach.data.simulated} synced={!coach.data.simulated} />
+      <SyncError coach={coach} />
 
       {v.adaptation && (
         <div className="changed">
@@ -36,16 +41,20 @@ export default function TodayPage() {
             <Icon name="arrow" />
             <span>{v.adaptation.after.title}</span>
           </div>
-          {extra && <p>{extra}</p>}
+          <p>{v.adaptation.reason}</p>
         </div>
       )}
 
       <section className="card" aria-label="Séance du jour">
-        <p className="today-head">{cap(frDate(coach.todayIso, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
+        <p className="today-head">{cap(frDate(coach.todayIso, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
         {!s || s.type === 'rest' ? (
           <>
             <h2 className="session-title">Repos</h2>
-            {next && <p className="pace-caption">Prochaine séance {frDate(next.date, { weekday: 'long' })} : {next.title}.</p>}
+            {next && (
+              <p className="pace-caption">
+                Prochaine séance {frDate(next.date, { weekday: 'long' })} : {next.title}, <b className="num">{keyPace(next).text}</b> /km.
+              </p>
+            )}
           </>
         ) : (
           <>
@@ -55,32 +64,36 @@ export default function TodayPage() {
               <span className="unit">/km</span>
             </div>
             <SessionTrack session={s} draw />
-            <SessionLegend session={s} />
+            <StructureList session={s} />
             <div className="facts">
               <div><span>Distance</span><b className="num">{km1(s.km)}<small> km</small></b></div>
               <div><span>Durée</span><b className="num">{Math.round(s.min)}<small> min</small></b></div>
             </div>
+            <button className="btn block cta" onClick={() => setRunning(true)}>Démarrer la séance</button>
+            <Link className="btn quiet block cta-2" href="/coach">Décaler ou signaler une douleur</Link>
           </>
         )}
       </section>
+
+      {running && s && <RunMode session={s} onClose={() => setRunning(false)} />}
 
       <section className="card" aria-label="Forme du jour">
         <div className={'verdict v-' + r.verdict}>
           <span className="dot" />
           <b>{VERDICT[r.verdict]}</b>
         </div>
-        {r.verdict !== 'pret' && <p className="verdict-reason">{r.reason}</p>}
+        {!v.adaptation && <p className="verdict-reason">{r.reason}</p>}
         <dl className="readiness">
           <div>
             <dt>Sommeil</dt>
             <dd className="num">{formatHours(r.sleep)}</dd>
-            <span className={'delta' + (dS < -0.7 ? ' bad' : '')}>{(dS >= 0 ? '+' : '−') + formatHours(Math.abs(dS))}</span>
+            <span className={'delta' + (dS < -0.7 ? ' bad' : '')}>{(dS >= 0 ? '+' : '−') + formatHours(Math.abs(dS)) + ' vs moy.'}</span>
           </div>
           <div>
             <dt>HRV</dt>
             <dd className="num">{Math.round(r.hrv)}<small> ms</small></dd>
             <span className={'delta' + (r.hrvZ < -1 ? ' bad' : '')}>
-              {Number.isNaN(dH) ? 'normale en cours' : (dH >= 0 ? '+' : '−') + Math.abs(Math.round(dH)) + ' ms'}
+              {Number.isNaN(dH) ? 'normale en cours' : (dH >= 0 ? '+' : '−') + Math.abs(Math.round(dH)) + ' ms vs moy.'}
             </span>
           </div>
           <div>
@@ -97,11 +110,10 @@ export default function TodayPage() {
             <h2>Cette semaine</h2>
             <span className="num"><b>{Math.round(v.week.km)}</b> km prévus</span>
           </div>
-          <WeekLanes weeks={[v.week]} todayIso={coach.todayIso} adapted={v.adaptation?.after} />
+          <WeekLanes weeks={[v.week]} todayIso={coach.todayIso} adapted={v.adaptation?.after} linkTo="/plan" hideNumbers />
+          <LaneLegend />
         </section>
       )}
-
-      <Notices coach={coach} />
     </>
   );
 }

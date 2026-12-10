@@ -52,6 +52,8 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
     - **Défaut du moteur trouvé** : pour un coureur à faible volume (ex. 5 km/semaine ou plus longue sortie de 4 km avec 10-15 km/semaine), `buildPlan` produit un plan qui enfreint les garde-fous (semaine allégée, +10 % sortie). Le contrôle le refuse, donc l'appli affiche « Pas de plan » au lieu d'un plan dangereux. À corriger dans le moteur, tests d'abord.
     - Guide : `docs/mise-en-route.md` (3 étapes).
 
+- **Critique design de l'accueil (10/12/2026)** : 22/40, 20 constats (rapport : `.impeccable/critique/`). Corrigés : bouton « Démarrer la séance » + mode séance plein écran, structure de séance par bloc avec allures, textes secondaires à 15 px, légende des codes sur l'accueil, contraste du gris `--text-3` (AA), créneaux de la semaine cliquables vers Plan, pastille « Relier » / « Synchroniser », erreur de synchro en haut avec « Réessayer », date complète, raison toujours affichée, code mort supprimé. Non traités (choix) : carte « Prêt » compactée (F12), avis sous la barre d'onglets (F18, acceptable), km faits de la semaine (F19, donnée absente).
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.

@@ -2,16 +2,25 @@ import Link from 'next/link';
 import type { CoachContext } from './CoachProvider';
 import { Icon } from './Icon';
 
-/** Rappels honnêtes : données simulées, et erreur de lecture d'intervals.icu. */
-export function Notices({ coach }: { coach: CoachContext }) {
+/** Erreur de lecture d'intervals.icu, à placer en haut de l'écran, avec la reprise. */
+export function SyncError({ coach }: { coach: CoachContext }) {
+  if (!coach.syncError) return null;
+  return (
+    <p className="notice warn" role="alert">
+      <Icon name="alert" />
+      <span>
+        <b>Synchro impossible.</b> {coach.syncError}{' '}
+        <button className="linklike" onClick={() => void coach.sync()}>Réessayer</button> · <Link href="/reglages">Réglages</Link>
+      </span>
+    </p>
+  );
+}
+
+/** Rappel honnête : données simulées tant qu'intervals.icu n'est pas relié. */
+export function Notices({ coach, skipSyncError }: { coach: CoachContext; skipSyncError?: boolean }) {
   return (
     <>
-      {coach.syncError && (
-        <p className="notice">
-          <Icon name="alert" />
-          <span><b>Synchro impossible.</b> {coach.syncError} <Link href="/reglages">Réglages</Link></span>
-        </p>
-      )}
+      {!skipSyncError && <SyncError coach={coach} />}
       {coach.data.simulated && (
         <p className="notice">
           <Icon name="flask" />
