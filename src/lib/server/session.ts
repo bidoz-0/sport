@@ -1,15 +1,15 @@
 import 'server-only';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { isAllowed } from '../auth/access';
 import { readConfig } from '../config';
-import { SESSION_COOKIE, verifySessionToken } from '../auth/session';
+import { authClient, toAuthUser } from './supabase-auth';
 
 /** Vérifie la session côté serveur (le proxy ne suffit pas : chaque page et chaque action la revérifie). */
 export async function isLoggedIn(): Promise<boolean> {
   const config = readConfig();
   if (!config.auth) return false;
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return verifySessionToken(token, config.auth.secret);
+  const { data } = await (await authClient(config.auth)).auth.getUser();
+  return isAllowed(toAuthUser(data.user), config);
 }
 
 export async function requireSession(): Promise<void> {

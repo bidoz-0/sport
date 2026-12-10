@@ -6,7 +6,7 @@ Ce repo contient la spec, un **prototype** (`prototype/index.html`, données sim
 
 ```bash
 npm install
-cp .env.example .env.local   # remplis au moins ALLURE_PASSWORD et ALLURE_SESSION_SECRET
+cp .env.example .env.local   # remplis les variables Supabase et ALLOWED_EMAIL (voir docs/mise-en-route.md)
 npm run dev                  # http://localhost:3000
 ```
 

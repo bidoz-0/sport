@@ -44,19 +44,19 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
     - la règle des +10 % par semaine est gardée mais présentée comme convention : les études ne montrent pas d'effet net.
 
 12. **Squelette de la vraie appli** (10 décembre) : Next.js 16 (App Router, `src/app/`), qui importe `src/engine/` via `@/engine`.
-    - **Accès** : mot de passe unique, session signée HMAC dans un cookie `httpOnly` de 30 jours ; vérifiée par le proxy (`src/proxy.ts`) puis revérifiée par chaque page et chaque action. Sans mot de passe configuré, l'accès est fermé.
+    - **Accès** : connexion **Google** via Supabase Auth, limitée à l'e-mail de `ALLOWED_EMAIL` (changement du 10/12, à la demande de l'utilisateur : ne pas retaper de mot de passe). Le mot de passe unique de la première version a été retiré. Session en cookies `httpOnly`, rafraîchie par le proxy (`src/proxy.ts`), revérifiée par chaque page et chaque action. Apple écarté (compte développeur payant). Sans configuration complète, l'accès est fermé.
     - **Écrans** : connexion, Aujourd'hui (séance du jour, forme du jour, adaptation, semaine), Plan (phases, 2 semaines, séances à venir, suite), Progression (temps projeté → objectif, volume, allures), Coach (vide tant que Gemini n'est pas branché), Réglages (état des connexions, refaire le plan, déconnexion). Style repris tel quel du prototype (`src/app/globals.css` = `prototype/app.css` + quelques classes).
     - **Données** : coureur fictif (`src/lib/data/simulated.ts`), affiché comme tel sur chaque écran. Le plan est construit au premier passage puis gardé ; un plan qui enfreint un garde-fou n'est jamais enregistré.
     - **Stockage** : Supabase (une table `coach_state`, une ligne, RLS sans règle, clé secrète côté serveur) ; en mémoire si Supabase n'est pas configuré, avec un avertissement à l'écran.
     - **Tâche du matin** : `/api/cron/matin` (cron Vercel, 1×/jour), protégée par `CRON_SECRET`. Elle calcule la forme du jour ; la notification viendra avec la PWA.
-    - Logique testée d'abord (`src/lib/**/*.test.ts`, 42 tests) : session, connexion, configuration, coureur fictif, point de départ (VDOT, volume, plus longue sortie), création du plan, écran Aujourd'hui, stockage, cron, date du jour à l'heure de Paris. 126 tests en tout. La CI lance aussi `next build`.
-    - Choix faits sans demander : questionnaire du coureur fictif utilisé tant que le vrai questionnaire n'est pas porté ; date du jour en Europe/Paris ; une seconde d'attente après un mauvais mot de passe plutôt qu'un compteur d'essais (pas de stockage partagé gratuit simple).
+    - Logique testée d'abord (`src/lib/**/*.test.ts`, 42 tests) : accès, configuration, coureur fictif, point de départ (VDOT, volume, plus longue sortie), création du plan, écran Aujourd'hui, stockage, cron, date du jour à l'heure de Paris. 123 tests en tout. La CI lance aussi `next build`.
+    - Choix faits sans demander : questionnaire du coureur fictif utilisé tant que le vrai questionnaire n'est pas porté ; date du jour en Europe/Paris .
 
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.
 - Cerveau : un moteur de règles, avec Gemini (API gratuite) par-dessus pour les textes et la discussion.
-- Technique : PWA Next.js sur Vercel, base Supabase, un mot de passe unique.
+- Technique : PWA Next.js sur Vercel, base Supabase, connexion Google limitée au compte du coureur.
 - Synchro : un bouton, une synchro à l'ouverture et une tâche automatique chaque matin.
 - Méthode : allures Daniels (VDOT) et répartition 80/20.
 
@@ -75,7 +75,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Prochaine étape
 
-1. **Côté utilisateur** : suivre [`docs/mise-en-route.md`](docs/mise-en-route.md) (mot de passe et secrets, Vercel, Supabase, intervals.icu relié à Garmin, clé Gemini).
+1. **Côté utilisateur** : suivre [`docs/mise-en-route.md`](docs/mise-en-route.md) (Supabase, Google, Vercel, intervals.icu relié à Garmin, clé Gemini).
 2. **Côté code** :
    - ~~squelette Next.js + Supabase~~ (fait) ;
    - lire intervals.icu (activités, sommeil, HRV, FC repos) à la place du coureur fictif, puis écrire les séances dans son calendrier ;

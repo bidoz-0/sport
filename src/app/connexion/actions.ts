@@ -1,36 +1,31 @@
 'use server';
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { attemptLogin } from '@/lib/auth/login';
-import { SESSION_COOKIE, SESSION_DAYS } from '@/lib/auth/session';
 import { readConfig } from '@/lib/config';
+import { authClient } from '@/lib/server/supabase-auth';
 
-export type LoginState = { error: string } | null;
+/** Origine publique de l'appli (Vercel passe derrière un proxy : on lit les en-têtes transmis). */
+async function origin(): Promise<string> {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
+  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
+  return proto + '://' + host;
+}
 
-const MESSAGES = {
-  mauvais: 'Mot de passe incorrect.',
-  ferme: 'Accès fermé : le mot de passe n’est pas encore configuré sur le serveur (variables ALLURE_PASSWORD et ALLURE_SESSION_SECRET).',
-};
-
-export async function login(_prev: LoginState, form: FormData): Promise<LoginState> {
-  const input = String(form.get('password') ?? '');
-  const r = await attemptLogin(input, readConfig());
-  if (!r.ok) {
-    // Ralentit les essais à la chaîne (pas de compteur : l'offre gratuite n'a pas de stockage partagé simple).
-    await new Promise(res => setTimeout(res, 1000));
-    return { error: MESSAGES[r.reason] };
-  }
-  (await cookies()).set(SESSION_COOKIE, r.token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: SESSION_DAYS * 24 * 3600,
+export async function signInWithGoogle(): Promise<void> {
+  const config = readConfig();
+  if (!config.auth) redirect('/connexion?erreur=config');
+  const supabase = await authClient(config.auth);
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: (await origin()) + '/auth/callback', queryParams: { prompt: 'select_account' } },
   });
-  redirect('/');
+  if (error || !data.url) redirect('/connexion?erreur=google');
+  redirect(data.url);
 }
 
 export async function logout(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  const config = readConfig();
+  if (config.auth) await (await authClient(config.auth)).auth.signOut();
   redirect('/connexion');
 }

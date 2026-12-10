@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readConfig } from './config';
 
-const SECRET = 'x'.repeat(32);
+const SB = { SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_x', SUPABASE_SECRET_KEY: 'sb_secret_x' };
 
 describe('configuration lue dans les variables d’environnement', () => {
   it('sans aucune variable : rien n’est branché et l’accès est fermé', () => {
@@ -13,23 +13,24 @@ describe('configuration lue dans les variables d’environnement', () => {
     expect(c.cronSecret).toBeNull();
   });
 
-  it('mot de passe et secret de session fournis : accès configuré', () => {
-    const c = readConfig({ ALLURE_PASSWORD: 'cheval-batterie-agrafe', ALLURE_SESSION_SECRET: SECRET });
-    expect(c.auth).toEqual({ password: 'cheval-batterie-agrafe', secret: SECRET });
+  it('Supabase et l’e-mail autorisé fournis : connexion Google configurée', () => {
+    const c = readConfig({ ...SB, ALLOWED_EMAIL: 'Coureur@Gmail.com ' });
+    expect(c.auth).toEqual({ url: SB.SUPABASE_URL, publishableKey: SB.SUPABASE_PUBLISHABLE_KEY, allowedEmails: ['coureur@gmail.com'] });
   });
 
-  it('refuse un secret de session de moins de 32 caractères ou un mot de passe de moins de 12', () => {
-    expect(readConfig({ ALLURE_PASSWORD: 'cheval-batterie-agrafe', ALLURE_SESSION_SECRET: 'court' }).auth).toBeNull();
-    expect(readConfig({ ALLURE_PASSWORD: 'court', ALLURE_SESSION_SECRET: SECRET }).auth).toBeNull();
-    expect(readConfig({ ALLURE_PASSWORD: 'court', ALLURE_SESSION_SECRET: SECRET }).problems).toContain(
-      'ALLURE_PASSWORD doit faire au moins 12 caractères.',
-    );
+  it('sans e-mail autorisé, l’accès reste fermé et le problème est signalé', () => {
+    const c = readConfig(SB);
+    expect(c.auth).toBeNull();
+    expect(c.problems).toContain('Il manque ALLOWED_EMAIL : personne ne peut se connecter.');
   });
 
-  it('Supabase n’est branché qu’avec l’URL et la clé serveur', () => {
-    expect(readConfig({ SUPABASE_URL: 'https://abc.supabase.co' }).supabase).toBeNull();
-    expect(readConfig({ SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SECRET_KEY: 'k' }).supabase)
-      .toEqual({ url: 'https://abc.supabase.co', secretKey: 'k' });
+  it('accepte plusieurs e-mails séparés par des virgules', () => {
+    expect(readConfig({ ...SB, ALLOWED_EMAIL: 'a@x.fr, b@y.fr' }).auth?.allowedEmails).toEqual(['a@x.fr', 'b@y.fr']);
+  });
+
+  it('les données Supabase ne sont branchées qu’avec l’URL et la clé secrète', () => {
+    expect(readConfig({ SUPABASE_URL: SB.SUPABASE_URL }).supabase).toBeNull();
+    expect(readConfig({ SUPABASE_URL: SB.SUPABASE_URL, SUPABASE_SECRET_KEY: 'k' }).supabase).toEqual({ url: SB.SUPABASE_URL, secretKey: 'k' });
   });
 
   it('intervals.icu n’est branché qu’avec la clé et l’identifiant d’athlète', () => {

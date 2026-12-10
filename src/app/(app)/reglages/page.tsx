@@ -21,6 +21,7 @@ export default async function SettingsPage() {
 
       <h2 className="group-title">Connexions</h2>
       <div className="rows">
+        <Row what="Connexion Google" state="on" label="Active" why={'Seul le compte ' + c.auth?.allowedEmails.join(', ') + ' entre.'} />
         <Row what="Montre (intervals.icu)" state={c.intervals ? 'todo' : 'bad'} label={c.intervals ? 'Clé reçue' : 'Non relié'}
           why={c.intervals ? 'La lecture des activités, du sommeil et de l’HRV reste à coder : données simulées en attendant.' : 'Il manque INTERVALS_API_KEY et INTERVALS_ATHLETE_ID.'} />
         <Row what="Coach IA (Gemini)" state={c.gemini ? 'todo' : 'bad'} label={c.gemini ? 'Clé reçue' : 'Non relié'}

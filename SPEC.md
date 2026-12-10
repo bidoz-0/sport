@@ -94,7 +94,7 @@ Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardra
 - **PWA** installée sur iPhone (ajout à l'écran d'accueil → notifications push possibles).
 - **Next.js**, hébergé sur **Vercel** (offre gratuite).
 - Base **Supabase** (offre gratuite) : profil, objectif, plan, bilans, historique du coach.
-- Accès protégé par un **mot de passe unique** (variable `ALLURE_PASSWORD`, 12 caractères au moins). Session signée (HMAC-SHA256, `ALLURE_SESSION_SECRET`) dans un cookie `httpOnly`, valable 30 jours. Sans mot de passe configuré, l'accès est fermé. Une seconde d'attente après chaque mauvais mot de passe.
+- Accès par **connexion Google** (Supabase Auth), réservé à un seul compte : l'e-mail (vérifié) doit figurer dans `ALLOWED_EMAIL`. Pas de mot de passe à retenir ni à retaper : la session Supabase (cookies `httpOnly`, rafraîchie à chaque ouverture) dure tant qu'on ouvre l'appli ; l'offre gratuite n'impose pas d'expiration. Sans configuration complète, l'accès est fermé. Chaque page et chaque action revérifie le compte côté serveur, en plus du proxy. Apple écarté : « Se connecter avec Apple » demande un compte développeur Apple payant (99 $/an), contraire au budget 0 €.
 - Secrets uniquement en variables d'environnement (liste : `.env.example`). Supabase n'est lu et écrit que par le serveur, avec la clé secrète ; la table a la RLS activée sans règle.
 - Tant qu'intervals.icu n'est pas lu, l'appli tourne sur le coureur fictif et l'affiche (« données simulées », écran Réglages). Sans Supabase, l'état est gardé en mémoire et l'appli prévient que rien n'est enregistré.
 - La date du jour suit le fuseau du coureur (`APP_TIMEZONE`, Europe/Paris par défaut), pas celui du serveur.
