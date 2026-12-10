@@ -142,7 +142,7 @@ function legend(s) {
 function topbar() {
   const t = S.lastSync ? hhmm(new Date(S.lastSync)) : '—';
   return '<header class="topbar"><div class="brand">Allure<small>données simulées</small></div>' +
-    '<button class="sync' + (S.syncing ? ' busy' : '') + (S.syncErr ? ' err' : '') + '" data-act="sync" aria-label="Synchroniser, dernière synchro ' + t + '">' + ico('sync') + (S.syncing ? 'Synchro…' : S.syncErr ? 'Échec, réessayer' : 'Synchro <b class="num">' + t + '</b>') + '</button>' +
+    '<button class="sync' + (S.syncing ? ' busy' : '') + (S.syncErr ? ' err' : '') + '" data-act="sync" aria-label="Synchroniser, dernière synchro ' + t + '">' + ico('sync') + (S.syncing ? 'Synchro…' : S.syncErr ? 'Réessayer' : 'Synchro <b class="num">' + t + '</b>') + '</button>' +
     '<button class="icon-btn" data-act="demo" aria-label="Panneau démo">' + ico('flask') + '</button></header>';
 }
 function tabbar() {
