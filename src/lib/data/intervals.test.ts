@@ -76,3 +76,30 @@ describe('lecture d’intervals.icu', () => {
     await expect(fetchRunnerData(SETTINGS, today, fakeFetch({ activities: [], wellness }).fn)).rejects.toThrow(/course/i);
   });
 });
+
+describe('historique de plus de 8 semaines', () => {
+  const oldRuns = [
+    { start_date_local: isoDaysAgo(200) + 'T07:00:00', type: 'Run', name: 'Vieux 10 km', distance: 10000, moving_time: 3000 },
+    { start_date_local: isoDaysAgo(150) + 'T07:00:00', type: 'Run', name: 'Vieux footing', distance: 6000, moving_time: 2100 },
+  ];
+
+  it('demande 12 mois d’activités à intervals.icu', async () => {
+    const { fn, calls } = fakeFetch({ activities: oldRuns, wellness });
+    await fetchRunnerData(SETTINGS, today, fn);
+    expect(calls.find(c => c.url.includes('/activities'))!.url).toContain('oldest=' + isoDaysAgo(365));
+  });
+
+  it('sans course récente, garde les vieilles courses et prend la meilleure comme référence', async () => {
+    const { fn } = fakeFetch({ activities: oldRuns, wellness });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    expect(data.runs).toHaveLength(2);
+    expect(data.reference).toMatchObject({ distanceM: 10000, timeMin: 50, date: isoDaysAgo(200) });
+  });
+
+  it('préfère une course des 8 dernières semaines à une meilleure course plus ancienne', async () => {
+    const recent = { start_date_local: isoDaysAgo(20) + 'T07:00:00', type: 'Run', name: 'Récent', distance: 5000, moving_time: 1800 };
+    const { fn } = fakeFetch({ activities: [...oldRuns, recent], wellness });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    expect(data.reference.date).toBe(isoDaysAgo(20));
+  });
+});
