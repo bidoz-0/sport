@@ -25,7 +25,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 7 ter. **Épuration** (demande de l'utilisateur : trop de texte) : phrases d'explication retirées ou raccourcies sur tous les écrans, chiffres seuls dans les tuiles de forme, légende du plan repliée, « km faits / prévus » remplacé par « 8,6 / 27 km ». La mention « données simulées » reste visible.
 8. **Système de design** : `DESIGN.md` et `.impeccable/design.json` réécrits pour le nouveau style.
 9. **Glossaire** (10 décembre) : `CONTEXT.md` fixe le vocabulaire du domaine (coureur, objectif, VDOT, allures, phase, semaine allégée, séance intense, forme du jour, adaptation, bilan, garde-fou…).
-10. **Moteur de règles en TypeScript** (10 décembre) : `src/engine/`, sans DOM ni réseau, 86 tests Vitest (`npm test`), vérifiés aussi par GitHub Actions.
+10. **Moteur de règles en TypeScript** (10 décembre) : `src/engine/`, sans DOM ni réseau, 84 tests Vitest (`npm test`), vérifiés aussi par GitHub Actions.
     - Allures et temps prédits vérifiés contre les tables publiées de Daniels (VDOT 40, 50, 60).
     - `checkPlan` vérifie un plan contre les garde-fous 1 à 3 et la règle 80/20 : c'est la porte par laquelle devra passer toute proposition de l'IA. Les règles précises sont dans `SPEC.md` §3.8.
     - Un test génère 1 536 plans (4 distances, 3 à 6 séances, jours et volumes variés) et vérifie qu'aucun n'enfreint un garde-fou.
