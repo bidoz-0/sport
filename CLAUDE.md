@@ -18,6 +18,9 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 - `docs/brief-prototype.md` : le brief UX des écrans.
 - `CONTEXT.md` : le glossaire du domaine (séance, phase, VDOT, garde-fou…). Les noms dans le code et les tests suivent ce vocabulaire.
 - `src/engine/` : le moteur de règles en TypeScript, sans DOM ni réseau, avec ses tests (`npm test`). **C'est la référence** pour la vraie appli.
+- `src/app/` : la vraie appli Next.js (écrans) ; `src/lib/` : sa logique (session, configuration, données, stockage), testée ; `src/proxy.ts` : contrôle de session.
+- `docs/mise-en-route.md` : ce que l'utilisateur doit faire pour déployer (Vercel, Supabase, intervals.icu, Gemini). `.env.example` : toutes les variables d'environnement.
+- `supabase/migrations/` : le schéma de la base, à coller dans l'éditeur SQL de Supabase.
 - `prototype/` : le prototype publié sur claude.ai. Son `engine.js` est l'ancienne version du moteur ; le moteur TypeScript l'a corrigé sur plusieurs garde-fous (voir `ETAT-DU-PROJET.md`).
 
 ## Règles du projet
