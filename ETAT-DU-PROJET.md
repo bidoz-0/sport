@@ -4,7 +4,7 @@ Dernière mise à jour : 10 décembre 2026.
 
 ## Où on en est
 
-**Phase actuelle : squelette de la vraie appli (Next.js 16 + Supabase) en place, prêt à déployer sur Vercel. Il tourne sur le coureur fictif tant qu'intervals.icu n'est pas lu.**
+**Phase actuelle : appli légère (site statique installable sur l'iPhone, GitHub Pages, aucune base ni compte), qui lit intervals.icu depuis le téléphone. Coureur fictif tant que les clés ne sont pas saisies.**
 
 Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https://claude.ai/artifact/7MHZkMj6fv5GFpwKi3n6fK
 
@@ -43,21 +43,21 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
     - limites de Daniels : seuil ≤ 10 % et fractionné ≤ 8 % du volume de la semaine, sortie longue ≤ 150 min ;
     - la règle des +10 % par semaine est gardée mais présentée comme convention : les études ne montrent pas d'effet net.
 
-12. **Squelette de la vraie appli** (10 décembre) : Next.js 16 (App Router, `src/app/`), qui importe `src/engine/` via `@/engine`.
-    - **Accès** : mot de passe unique, session signée HMAC dans un cookie `httpOnly` de 30 jours ; vérifiée par le proxy (`src/proxy.ts`) puis revérifiée par chaque page et chaque action. Sans mot de passe configuré, l'accès est fermé.
-    - **Écrans** : connexion, Aujourd'hui (séance du jour, forme du jour, adaptation, semaine), Plan (phases, 2 semaines, séances à venir, suite), Progression (temps projeté → objectif, volume, allures), Coach (vide tant que Gemini n'est pas branché), Réglages (état des connexions, refaire le plan, déconnexion). Style repris tel quel du prototype (`src/app/globals.css` = `prototype/app.css` + quelques classes).
-    - **Données** : coureur fictif (`src/lib/data/simulated.ts`), affiché comme tel sur chaque écran. Le plan est construit au premier passage puis gardé ; un plan qui enfreint un garde-fou n'est jamais enregistré.
-    - **Stockage** : Supabase (une table `coach_state`, une ligne, RLS sans règle, clé secrète côté serveur) ; en mémoire si Supabase n'est pas configuré, avec un avertissement à l'écran.
-    - **Tâche du matin** : `/api/cron/matin` (cron Vercel, 1×/jour), protégée par `CRON_SECRET`. Elle calcule la forme du jour ; la notification viendra avec la PWA.
-    - Logique testée d'abord (`src/lib/**/*.test.ts`, 42 tests) : session, connexion, configuration, coureur fictif, point de départ (VDOT, volume, plus longue sortie), création du plan, écran Aujourd'hui, stockage, cron, date du jour à l'heure de Paris. 126 tests en tout. La CI lance aussi `next build`.
-    - Choix faits sans demander : questionnaire du coureur fictif utilisé tant que le vrai questionnaire n'est pas porté ; date du jour en Europe/Paris ; une seconde d'attente après un mauvais mot de passe plutôt qu'un compteur d'essais (pas de stockage partagé gratuit simple).
+12. **Appli légère** (10 décembre, après le retour de l'utilisateur : Vercel + Supabase + connexion Google, trop lourd pour un projet perso). Squelette Next.js conservé, mais exporté en **site statique** :
+    - **Supprimé** : mot de passe, session, proxy, Supabase, tâche du matin, `vercel.json`, `.env.example`, `supabase/`.
+    - **Hébergement** : GitHub Pages (workflow `pages.yml`, base `/sport`). Installation : Safari > Sur l'écran d'accueil (icônes PNG, manifeste, service worker).
+    - **Stockage** : `localStorage` du téléphone (`src/lib/device/`, testé). Clés intervals.icu et Gemini saisies dans les Réglages.
+    - **Lecture d'intervals.icu** (`src/lib/data/intervals.ts`, testé avec un faux réseau et vérifié dans un vrai navigateur avec un faux intervals.icu) : activités de course, sommeil, HRV, FC repos, charge ; VDOT depuis la meilleure course d'au moins 3 km. Un plan bâti sur le coureur fictif est refait dès que les vraies données arrivent.
+    - **Non vérifié** : le CORS d'intervals.icu depuis un navigateur (réseau de dev bloqué). Le forum dit qu'il est activé sur `/api/v1/`. Sinon : relais Cloudflare Workers gratuit.
+    - **Défaut du moteur trouvé** : pour un coureur à faible volume (ex. 5 km/semaine ou plus longue sortie de 4 km avec 10-15 km/semaine), `buildPlan` produit un plan qui enfreint les garde-fous (semaine allégée, +10 % sortie). Le contrôle le refuse, donc l'appli affiche « Pas de plan » au lieu d'un plan dangereux. À corriger dans le moteur, tests d'abord.
+    - Guide : `docs/mise-en-route.md` (3 étapes).
 
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.
 - Cerveau : un moteur de règles, avec Gemini (API gratuite) par-dessus pour les textes et la discussion.
-- Technique : PWA Next.js sur Vercel, base Supabase, un mot de passe unique.
-- Synchro : un bouton, une synchro à l'ouverture et une tâche automatique chaque matin.
+- Technique : PWA statique sur GitHub Pages, données sur le téléphone, aucun serveur ni compte.
+- Synchro : un bouton et une synchro à chaque ouverture (pas de tâche du matin sans serveur).
 - Méthode : allures Daniels (VDOT) et répartition 80/20.
 
 ## Points connus à reprendre
@@ -68,7 +68,7 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 - Garde-fou « +10 % de volume max » : comparé à la **dernière semaine de charge** (les semaines allégées ne comptent pas). Décision par défaut prise par le coach, l'utilisateur ne souhaitant pas trancher ce point technique ; modifiable (voir `SPEC.md` §3.8).
 - Le prototype (`prototype/engine.js`) garde l'ancien moteur, avec les défauts listés plus haut. À décider : reporter les corrections dans le prototype, ou attendre la vraie appli.
 - Avec 3 séances par semaine et peu de volume au départ, les plans montent lentement : le moteur préfère rester sous la cible que dépasser un garde-fou.
-- Le prototype garde son état dans le `localStorage` du navigateur. La vraie appli utilisera Supabase.
+- Le prototype garde son état dans le `localStorage` du navigateur. La vraie appli le garde aussi sur le téléphone (`localStorage`).
 - Dettes de style relevées par l'auteur du DESIGN.md :
   - les dettes de l'ancien style (`.seg` en double usage, tailles de titres dans `app.js`) ont été réglées par la refonte ;
   - pas de score de forme en anneau : le moteur ne calcule pas de score et le prototype n'invente pas de métrique. À décider pour la vraie appli ;
@@ -77,12 +77,12 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 ## Prochaine étape
 
-1. **Côté utilisateur** : suivre [`docs/mise-en-route.md`](docs/mise-en-route.md) (mot de passe et secrets, Vercel, Supabase, intervals.icu relié à Garmin, clé Gemini).
+1. **Côté utilisateur** : [`docs/mise-en-route.md`](docs/mise-en-route.md) (activer GitHub Pages, installer sur l'iPhone, coller les clés intervals.icu).
 2. **Côté code** :
-   - ~~squelette Next.js + Supabase~~ (fait) ;
-   - lire intervals.icu (activités, sommeil, HRV, FC repos) à la place du coureur fictif, puis écrire les séances dans son calendrier ;
-   - porter le questionnaire et l'écran Objectif du prototype (aujourd'hui, le plan part des réponses du coureur fictif) ;
-   - bilan de séance et ressenti, enregistrés dans Supabase ;
+   - vérifier la synchro avec les vraies clés ; sinon ajouter le relais Cloudflare ;
+   - corriger le moteur pour les faibles volumes (voir plus haut) ;
+   - écrire les séances dans le calendrier intervals.icu ;
+   - porter le questionnaire et l'écran Objectif du prototype (le plan part des réponses du coureur fictif) ;
+   - bilan de séance et ressenti (stockés sur le téléphone) ;
    - brancher Gemini (coach, bilans rédigés), toujours derrière les garde-fous ;
-   - PWA : icône PNG pour l'écran d'accueil iPhone, notifications push ;
-   - finir par une revue de sécurité (`security-review`).
+   - revue de sécurité (`security-review`).

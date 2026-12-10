@@ -16,7 +16,7 @@ construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
 - Synchronisation :
   - bouton **« Synchroniser »** dans l'appli ;
   - synchro automatique **à l'ouverture** ;
-  - **tâche quotidienne le matin** (cron Vercel, 1×/jour gratuit) pour l'ajustement du jour.
+  - pas de tâche automatique le matin : l'appli n'a pas de serveur, l'ajustement du jour se calcule à chaque ouverture.
 
 ## 3. Fonctionnement du coach
 
@@ -91,16 +91,16 @@ Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardra
 
 ## 5. Technique (budget 0 €)
 
-- **PWA** installée sur iPhone (ajout à l'écran d'accueil → notifications push possibles).
-- **Next.js**, hébergé sur **Vercel** (offre gratuite).
-- Base **Supabase** (offre gratuite) : profil, objectif, plan, bilans, historique du coach.
-- Accès protégé par un **mot de passe unique** (variable `ALLURE_PASSWORD`, 12 caractères au moins). Session signée (HMAC-SHA256, `ALLURE_SESSION_SECRET`) dans un cookie `httpOnly`, valable 30 jours. Sans mot de passe configuré, l'accès est fermé. Une seconde d'attente après chaque mauvais mot de passe.
-- Secrets uniquement en variables d'environnement (liste : `.env.example`). Supabase n'est lu et écrit que par le serveur, avec la clé secrète ; la table a la RLS activée sans règle.
-- Tant qu'intervals.icu n'est pas lu, l'appli tourne sur le coureur fictif et l'affiche (« données simulées », écran Réglages). Sans Supabase, l'état est gardé en mémoire et l'appli prévient que rien n'est enregistré.
-- La date du jour suit le fuseau du coureur (`APP_TIMEZONE`, Europe/Paris par défaut), pas celui du serveur.
-- Tâche du matin : `/api/cron/matin`, appelée par Vercel une fois par jour (`vercel.json`, 4 h 30 UTC, à l'heure près sur l'offre gratuite), protégée par `CRON_SECRET`.
+- **PWA statique** installée sur iPhone (ajout à l'écran d'accueil). Next.js exporté en fichiers statiques (`output: 'export'`), hébergé gratuitement sur **GitHub Pages** (workflow `.github/workflows/pages.yml`, adresse `https://bidoz-0.github.io/sport/`).
+- **Aucun serveur, aucune base, aucun compte** (décision du 10/12/2026 : Vercel + Supabase + connexion Google jugés trop lourds pour un projet perso). Tout est gardé **sur le téléphone** (`localStorage` : réglages, clés, plan, module `src/lib/device/`). Les données sont perdues si Safari efface le site : les clés se recollent, le plan se refait.
+- **Clés** (intervals.icu, Gemini) saisies une fois dans les Réglages, jamais dans le repo (public). Elles ne sont envoyées qu'à intervals.icu et à Google. Le site est public : sans compte, l'adresse n'ouvre que le coureur fictif tant qu'aucune clé n'est saisie.
+- **intervals.icu appelé depuis le navigateur** (`src/lib/data/intervals.ts`, auth Basic `API_KEY:clé`). Le forum indique que le CORS est activé sur `/api/v1/` ; non vérifié par nous (réseau de dev bloqué). Si le navigateur bloque, contournement prévu : un relais Cloudflare Workers gratuit. Sommeil ou HRV manquant un jour : on reprend la dernière valeur connue. Niveau (VDOT) : meilleure course d'au moins 3 km des 8 dernières semaines (borne basse si aucune course n'était à fond).
+- Tant qu'intervals.icu n'est pas relié, l'appli tourne sur le coureur fictif et l'affiche (« données simulées »). Si la lecture échoue, retour au coureur fictif avec le message d'erreur.
+- Service worker (`public/sw.js`) : l'appli s'ouvre sans réseau.
+- Pas de tâche du matin ni de notification push : impossibles sans serveur.
+- La date du jour suit le fuseau de l'appareil.
 - Français, km, min/km.
-- Code sur **GitHub** (`bidoz-0/sport`). Étapes de déploiement côté utilisateur : [`docs/mise-en-route.md`](docs/mise-en-route.md).
+- Code sur **GitHub** (`bidoz-0/sport`). Étapes côté utilisateur : [`docs/mise-en-route.md`](docs/mise-en-route.md).
 
 ## 6. Écrans
 
@@ -111,7 +111,7 @@ Règles précises, appliquées par le moteur (`src/engine/`, tests dans `guardra
 5. **Bilan** de séance : prévu vs réalisé, zones, conseil, ressenti
 6. **Coach** : discussion + raccourcis
 7. **Progression** : allures estimées, volume, trajectoire vers l'objectif
-8. *(vraie appli seulement)* **Réglages** : état des connexions (intervals.icu, Gemini, Supabase, tâche du matin), refaire le plan, se déconnecter. Les clés se saisissent dans Vercel, jamais dans l'appli.
+8. *(vraie appli seulement)* **Réglages** : état des connexions (intervals.icu, Gemini), saisie des clés, synchroniser, refaire le plan, tout effacer.
 
 ## 7. Style
 

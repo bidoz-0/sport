@@ -2,7 +2,7 @@
 
 Coach de course à pied personnel : il lit les données d'une montre Garmin (via intervals.icu), propose un objectif chiffré avec une date, construit un plan d'entraînement (allures Daniels, répartition 80/20, garde-fous), l'adapte chaque jour à la forme et fait le bilan de chaque course.
 
-Ce repo contient la spec, un **prototype** (`prototype/index.html`, données simulées ; ouvre-le via `python3 -m http.server` dans `prototype/`) et la **vraie appli** Next.js (`src/app/`), à déployer sur Vercel : voir [`docs/mise-en-route.md`](docs/mise-en-route.md).
+Ce repo contient la spec, un **prototype** (`prototype/index.html`, données simulées ; ouvre-le via `python3 -m http.server` dans `prototype/`) et la **vraie appli** Next.js (`src/app/`), publiée gratuitement sur GitHub Pages, sans serveur ni compte : voir [`docs/mise-en-route.md`](docs/mise-en-route.md).
 
 ```bash
 npm install

@@ -1,14 +1,15 @@
+'use client';
 import { DISTANCES, formatTime } from '@/engine';
 import { Notices } from '@/components/Notices';
 import { SessionLegend, SessionTrack } from '@/components/SessionTrack';
 import { TopBar } from '@/components/TopBar';
 import { WeekLanes } from '@/components/WeekLanes';
 import { todayView } from '@/lib/coach/today';
-import { getCoach } from '@/lib/server/coach';
+import { useCoach } from '@/components/CoachProvider';
 import { cap, frDate, km1 } from '@/lib/ui/format';
 
-export default async function PlanPage() {
-  const coach = await getCoach();
+export default function PlanPage() {
+  const coach = useCoach();
   const { plan, goal } = coach.state;
   const v = todayView(plan, coach.data.days, coach.todayIso);
   const wi = v.week?.index ?? (coach.todayIso < plan.weeks[0]!.sessions[0]!.date ? 0 : plan.weeks.length - 1);
