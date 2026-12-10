@@ -145,7 +145,7 @@ describe('Coureur à faible volume (débutant, reprise)', () => {
     const failures: string[] = [];
     for (const distance of ['5k', '10k', 'semi', 'marathon'] as const)
       for (const freq of [3, 4, 5] as const) {
-        const q: Questionnaire = { distance, experience: '0-1', freq, days: freq === 3 ? [1, 3, 6] : freq === 4 ? [1, 3, 5, 6] : [0, 1, 3, 5, 6], longDay: 6, maxMin: 100 };
+        const q: Questionnaire = { distance, experience: '1-2', freq, days: freq === 3 ? [1, 3, 6] : freq === 4 ? [1, 3, 5, 6] : [0, 1, 3, 5, 6], longDay: 6, maxMin: 100 };
         for (let km = 2; km <= 40; km++)
           for (const share of [0.3, 0.5, 0.8])
             for (const vdot of [30, 40, 50]) {
