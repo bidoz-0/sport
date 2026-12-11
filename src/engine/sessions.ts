@@ -59,6 +59,9 @@ export const qualityTitle = (key: 'T' | 'I', n: number, m: number) => ({
   short: (key === 'T' ? 'Seuil ' : 'VMA ') + n + '×' + m + '′',
 });
 
+/** Minutes des blocs fixes de « Footing + lignes droites » : 6 × 20 s, 5 récupérations d'1 min, 2 min de retour au calme (≈ 9 min). */
+const STRIDES_FIXED_MIN = 9;
+
 export const SESSIONS = {
   easy(p: TrainingPaces, km: number): Session {
     return { type: 'easy', title: 'Footing facile', short: 'Footing', blocks: [block('E', easyMinutes(p, km), 'Facile', p.E)] };
@@ -67,9 +70,11 @@ export const SESSIONS = {
     // 6 × 20 s à allure R (2 min) avec 1 min de trot : 2 min plus rapides que le facile couvrent un peu plus de distance.
     const extraKm = 2 / p.R - 2 / midPace(p.E);
     const dur = easyMinutes(p, km - extraKm);
+    // Il faut au moins 1 min de facile avant les lignes droites (9 min de blocs fixes : 6 × 20 s, 5 × 1 min, retour au calme).
+    if (dur - STRIDES_FIXED_MIN < 1) return SESSIONS.easy(p, km);
     return {
       type: 'easy', title: 'Footing + lignes droites', short: 'Footing + LD',
-      blocks: [block('E', dur - 9, 'Facile', p.E), ...reps(6, 20 / 60, 'R', p.R, 1, p.E), block('E', 2, 'Retour au calme', p.E)],
+      blocks: [block('E', dur - STRIDES_FIXED_MIN, 'Facile', p.E), ...reps(6, 20 / 60, 'R', p.R, 1, p.E), block('E', 2, 'Retour au calme', p.E)],
     };
   },
   tempo(p: TrainingPaces, idx: number, phase: PhaseId): Session {
