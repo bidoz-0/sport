@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_QUESTIONNAIRE, createCoachState } from '../coach/state';
 import { simulatedRunner } from '../data/simulated';
-import { loadRunnerCache, loadSettings, loadState, saveRunnerCache, saveSettings, saveState, resetAll, type KeyValueStorage } from './device';
+import { loadManualReference, loadRunnerCache, saveManualReference, loadSettings, loadState, saveRunnerCache, saveSettings, saveState, resetAll, type KeyValueStorage } from './device';
 
 function fakeStorage(): KeyValueStorage & { raw: Map<string, string> } {
   const raw = new Map<string, string>();
@@ -63,5 +63,19 @@ describe('données gardées sur le téléphone', () => {
     saveRunnerCache(s, { ...simulatedRunner(today), simulated: false }, 'x');
     resetAll(s);
     expect(loadRunnerCache(s)).toBeNull();
+  });
+
+  it('performance de référence saisie : relue telle quelle, effacée par « tout effacer », ignorée si abîmée', () => {
+    const s = fakeStorage();
+    expect(loadManualReference(s)).toBeNull();
+    saveManualReference(s, { distanceM: 5000, timeMin: 24.5, label: '5 km' });
+    expect(loadManualReference(s)).toEqual({ distanceM: 5000, timeMin: 24.5, label: '5 km' });
+    saveManualReference(s, null);
+    expect(loadManualReference(s)).toBeNull();
+    s.raw.set('allure.reference', '{"distanceM":"x"}');
+    expect(loadManualReference(s)).toBeNull();
+    saveManualReference(s, { distanceM: 5000, timeMin: 24.5, label: '5 km' });
+    resetAll(s);
+    expect(loadManualReference(s)).toBeNull();
   });
 });

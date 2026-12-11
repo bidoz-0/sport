@@ -1,7 +1,7 @@
 /* Lecture d'intervals.icu depuis le téléphone (l'appli n'a pas de serveur).
    intervals.icu reçoit les données de la montre Garmin. API : https://intervals.icu/api/v1 (clé personnelle, auth Basic). */
 import { addDays, toIso, vdotFromPerformance, type DayMetrics } from '@/engine';
-import type { PastRun, RunnerData } from './types';
+import type { PastRun, ReferencePerformance, RunnerData } from './types';
 
 const BASE = 'https://intervals.icu/api/v1';
 /** Sommeil et HRV : 8 semaines suffisent pour la normale du coureur. */
@@ -48,7 +48,7 @@ async function getJson<T>(url: string, apiKey: string, fetchFn: typeof fetch): P
   return (await res.json()) as T[];
 }
 
-export async function fetchRunnerData(settings: IntervalsSettings, today: Date, fetchFn: typeof fetch = fetch): Promise<RunnerData> {
+export async function fetchRunnerData(settings: IntervalsSettings, today: Date, fetchFn: typeof fetch = fetch, manualReference?: Pick<ReferencePerformance, 'distanceM' | 'timeMin' | 'label'>): Promise<RunnerData> {
   const oldest = toIso(addDays(today, -HISTORY_DAYS));
   const newest = toIso(today);
   const q = `?oldest=${oldest}&newest=${newest}`;
@@ -70,7 +70,7 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
     runs.push({ date, title: a.name ?? 'Course', km, min, avgPace: min / km, avgHr: a.average_heartrate ?? 0 });
   }
   runs.sort((a, b) => a.date.localeCompare(b.date));
-  if (!runs.length) throw new IntervalsError('Aucune course trouvée dans intervals.icu sur les 12 derniers mois : il en faut au moins une pour calculer ton niveau. Importe ton historique Garmin dans intervals.icu (voir docs/mise-en-route.md).');
+  if (!runs.length && !manualReference) throw new IntervalsError('Aucune course trouvée dans intervals.icu sur les 12 derniers mois : il en faut au moins une pour calculer ton niveau. Importe ton historique Garmin dans intervals.icu (voir docs/mise-en-route.md).');
 
   // Chaque mesure se replie séparément : un jour sans FC de repos garde son sommeil et sa HRV, et inversement.
   // Une valeur nulle ou négative est une mesure manquante. Les mesures datées après aujourd'hui (fuseau) sont ignorées.
@@ -97,12 +97,12 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
   const recentSince = toIso(addDays(today, -HISTORY_DAYS));
   const scored = runs.filter(r => r.km >= MIN_REFERENCE_KM).map(r => ({ r, vdot: vdotFromPerformance(r.km * 1000, r.min) }));
   const best = (scored.some(x => x.r.date >= recentSince) ? scored.filter(x => x.r.date >= recentSince) : scored).sort((a, b) => b.vdot - a.vdot)[0];
-  if (!best) throw new IntervalsError('Aucune course d’au moins 3 km : il en faut une pour calculer ton niveau.');
+  if (!best && !manualReference) throw new IntervalsError('Aucune course d’au moins 3 km sur 12 mois : saisis ta meilleure performance récente dans Réglages pour calculer ton niveau.');
 
   return {
     simulated: false,
     days,
     runs,
-    reference: { distanceM: Math.round(best.r.km * 1000), timeMin: best.r.min, label: `${Math.round(best.r.km * 10) / 10} km`.replace('.', ','), date: best.r.date },
+    reference: !best ? { ...manualReference!, date: newest } : { distanceM: Math.round(best.r.km * 1000), timeMin: best.r.min, label: `${Math.round(best.r.km * 10) / 10} km`.replace('.', ','), date: best.r.date },
   };
 }

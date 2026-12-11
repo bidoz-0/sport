@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useCoach } from '@/components/CoachProvider';
 import { TopBar } from '@/components/TopBar';
+import type { DistanceId } from '@/engine';
+import { referenceFromInput } from '@/lib/data/reference';
+import { formatTime } from '@/engine';
 
 type State = 'on' | 'todo' | 'bad';
 const Row = ({ what, state, label, why }: { what: string; state: State; label: string; why?: string }) => (
@@ -28,6 +31,10 @@ export default function SettingsPage() {
   const [key, setKey] = useState(s.intervalsKey);
   const [athlete, setAthlete] = useState(s.athleteId);
   const [gemini, setGemini] = useState(s.geminiKey);
+  const [refDist, setRefDist] = useState<DistanceId>('5k');
+  const [refTime, setRefTime] = useState('');
+  const [refError, setRefError] = useState<string | null>(null);
+  const manual = coach.manualReference;
   const linked = !coach.data.simulated;
   const dirty = key !== s.intervalsKey || athlete !== s.athleteId || gemini !== s.geminiKey;
 
@@ -70,6 +77,38 @@ export default function SettingsPage() {
         </label>
         <p className="why">Les clés restent sur ce téléphone. Elles ne sont envoyées qu’à intervals.icu et à Google, jamais ailleurs.</p>
         <button className="btn" type="submit" disabled={!dirty}>Enregistrer et synchroniser</button>
+      </form>
+
+      <h2 className="group-title">Ta performance de référence</h2>
+      <form
+        className="rows fields"
+        onSubmit={e => {
+          e.preventDefault();
+          const ref = referenceFromInput(refDist, refTime);
+          if (!ref) return setRefError('Temps invalide : écris par exemple 24:30 (minutes:secondes) ou 1:45:00.');
+          setRefError(null);
+          coach.setManualReference(ref);
+        }}
+      >
+        <p className="why">
+          Sert seulement si intervals.icu n’a aucune course d’au moins 3 km sur 12 mois. Une vraie course passe toujours avant.
+          {manual && ' Enregistré : ' + manual.label + ' en ' + formatTime(manual.timeMin) + '.'}
+        </p>
+        <label>
+          <span className="what">Distance</span>
+          <select value={refDist} onChange={e => setRefDist(e.target.value as DistanceId)}>
+            <option value="5k">5 km</option>
+            <option value="10k">10 km</option>
+            <option value="semi">Semi-marathon</option>
+          </select>
+        </label>
+        <label>
+          <span className="what">Temps (24:30 ou 1:45:00)</span>
+          <input type="text" inputMode="numeric" autoComplete="off" value={refTime} onChange={e => setRefTime(e.target.value)} />
+        </label>
+        {refError && <p className="why" role="alert">{refError}</p>}
+        <button className="btn" type="submit" disabled={!refTime.trim()}>Enregistrer</button>
+        {manual && <button className="btn quiet" type="button" onClick={() => coach.setManualReference(null)}>Retirer</button>}
       </form>
 
       <h2 className="group-title">Plan</h2>
