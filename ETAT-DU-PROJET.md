@@ -1,6 +1,6 @@
 # État du projet
 
-Dernière mise à jour : 10 décembre 2026.
+Dernière mise à jour : 11 décembre 2026.
 
 ## Où on en est
 
@@ -49,12 +49,14 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
     - **Stockage** : `localStorage` du téléphone (`src/lib/device/`, testé). Clés intervals.icu et Gemini saisies dans les Réglages.
     - **Lecture d'intervals.icu** (`src/lib/data/intervals.ts`, testé avec un faux réseau et vérifié dans un vrai navigateur avec un faux intervals.icu) : activités de course, sommeil, HRV, FC repos, charge ; VDOT depuis la meilleure course d'au moins 3 km. Un plan bâti sur le coureur fictif est refait dès que les vraies données arrivent.
     - **Non vérifié** : le CORS d'intervals.icu depuis un navigateur (réseau de dev bloqué). Le forum dit qu'il est activé sur `/api/v1/`. Sinon : relais Cloudflare Workers gratuit.
-    - **Défaut du moteur trouvé** : pour un coureur à faible volume (ex. 5 km/semaine ou plus longue sortie de 4 km avec 10-15 km/semaine), `buildPlan` produit un plan qui enfreint les garde-fous (semaine allégée, +10 % sortie). Le contrôle le refuse, donc l'appli affiche « Pas de plan » au lieu d'un plan dangereux. À corriger dans le moteur, tests d'abord.
+    - Défaut du moteur à faible volume : corrigé (voir « Points connus »).
     - Guide : `docs/mise-en-route.md` (3 étapes).
 
 - **Critique design de l'accueil (10/12/2026)** : 22/40, 20 constats (rapport : `.impeccable/critique/`). Corrigés : bouton « Démarrer la séance » + mode séance plein écran, structure de séance par bloc avec allures, textes secondaires à 15 px, légende des codes sur l'accueil, contraste du gris `--text-3` (AA), créneaux de la semaine cliquables vers Plan, pastille « Relier » / « Synchroniser », erreur de synchro en haut avec « Réessayer », date complète, raison toujours affichée, code mort supprimé. Non traités (choix) : carte « Prêt » compactée (F12), avis sous la barre d'onglets (F18, acceptable), km faits de la semaine (F19, donnée absente).
 
 - **11/12/2026 (iPhone)** : barre d'état iOS passée de `black-translucent` à `black` (le haut des écrans n'est plus flou ni recouvert), écran à hauteur pleine sans rebond. Réglages affiche « Version de l'appli » : date et heure (Paris) de la mise en ligne + n° de commit, pour vérifier que l'appli est à jour. À tester : retirer puis ré-ajouter l'appli à l'écran d'accueil (le style de barre d'état est lu à l'installation).
+
+- **11/12/2026 (nettoyage)** : restes des anciennes pistes retirés (variables d'environnement `.env`, script `start`, option serveur inutile, mentions Supabase/Vercel dans les commentaires et le README, consigne « secrets en variables d'environnement » du CLAUDE.md). Gardés exprès : `prototype/` (c'est l'artifact claude.ai publié, référence visuelle ; son `engine.js` est l'ancien moteur), le moteur, la CI et le workflow Pages.
 
 ## Décisions clés (le détail est dans SPEC.md)
 
@@ -84,7 +86,6 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 1. **Côté utilisateur** : [`docs/mise-en-route.md`](docs/mise-en-route.md) (activer GitHub Pages, installer sur l'iPhone, coller les clés intervals.icu).
 2. **Côté code** :
    - vérifier la synchro avec les vraies clés ; sinon ajouter le relais Cloudflare ;
-   - corriger le moteur pour les faibles volumes (voir plus haut) ;
    - écrire les séances dans le calendrier intervals.icu ;
    - porter le questionnaire et l'écran Objectif du prototype (le plan part des réponses du coureur fictif) ;
    - bilan de séance et ressenti (stockés sur le téléphone) ;

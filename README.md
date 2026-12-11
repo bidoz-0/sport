@@ -6,7 +6,6 @@ Ce repo contient la spec, un **prototype** (`prototype/index.html`, données sim
 
 ```bash
 npm install
-cp .env.example .env.local   # remplis au moins ALLURE_PASSWORD et ALLURE_SESSION_SECRET
 npm run dev                  # http://localhost:3000
 ```
 

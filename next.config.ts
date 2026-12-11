@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   basePath,
   images: { unoptimized: true },
-  poweredByHeader: false,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
     // Repère pour vérifier que la version installée est à jour (affiché dans Réglages).

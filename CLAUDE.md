@@ -31,7 +31,7 @@ Mets à jour `ETAT-DU-PROJET.md` : ce qui a été fait, les décisions prises, l
 - **Interface** : tout travail visuel passe par le skill `impeccable`. L'orange est réservé à l'effort, à l'action principale de l'écran et à l'onglet actif (voir `DESIGN.md`).
 - **Moteur de règles** : on le code et on le modifie tests d'abord (skill `tdd`). Une erreur dans les allures ou les garde-fous fait mal courir l'utilisateur.
 - **Données** : dans le prototype, tout est simulé et doit être affiché comme tel. Ne jamais inventer de résultats ni de témoignages.
-- **Secrets** : clés intervals.icu et Gemini uniquement en variables d'environnement, jamais dans le repo (il est public).
+- **Secrets** : clés intervals.icu et Gemini saisies dans les Réglages de l'appli, stockées sur le téléphone, jamais dans le repo (il est public).
 
 ## Republier le prototype
 
