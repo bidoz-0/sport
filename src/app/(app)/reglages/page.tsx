@@ -39,7 +39,7 @@ export default function SettingsPage() {
         <Row what="Montre (intervals.icu)" state={linked ? 'on' : coach.syncError ? 'bad' : 'todo'}
           label={linked ? 'Reliée' : coach.syncError ? 'Erreur' : 'Non relié'}
           why={coach.syncError ?? (linked ? undefined : 'Colle ta clé API et ton Athlete ID ci-dessous.')} />
-        <Row what="Coach IA (Gemini)" state={s.geminiKey ? 'todo' : 'bad'} label={s.geminiKey ? 'Clé reçue' : 'Non relié'}
+        <Row what="Coach IA (Gemini)" state="todo" label={s.geminiKey ? 'Clé reçue' : 'Non relié'}
           why={s.geminiKey ? 'La discussion reste à coder.' : 'Facultatif pour l’instant.'} />
       </div>
 
@@ -48,7 +48,11 @@ export default function SettingsPage() {
         className="rows fields"
         onSubmit={e => {
           e.preventDefault();
-          coach.updateSettings({ intervalsKey: key, athleteId: athlete, geminiKey: gemini });
+          // On remet les champs à ce qui est réellement gardé (espaces retirés), sinon « Enregistrer » resterait actif.
+          const clean = coach.updateSettings({ intervalsKey: key, athleteId: athlete, geminiKey: gemini });
+          setKey(clean.intervalsKey);
+          setAthlete(clean.athleteId);
+          setGemini(clean.geminiKey);
         }}
       >
         <label>

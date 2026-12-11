@@ -58,6 +58,12 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 - **11/12/2026 (nettoyage)** : restes des anciennes pistes retirés (variables d'environnement `.env`, script `start`, option serveur inutile, mentions Supabase/Vercel dans les commentaires et le README, consigne « secrets en variables d'environnement » du CLAUDE.md). Gardés exprès : `prototype/` (c'est l'artifact claude.ai publié, référence visuelle ; son `engine.js` est l'ancien moteur), le moteur, la CI et le workflow Pages.
 
+- **11/12/2026 (audit Gemini, bugs corrigés)** : chaque point a été vérifié dans le code avant correction. Tous les bugs étaient réels, sauf le nettoyage doc (déjà fait par la PR #8).
+  - Moteur (tests d'abord) : le VDOT du plan atteint maintenant la cible au dernier palier de 4 semaines (avant : 8/12 du gain sur 12 semaines, documenté dans `SPEC.md` et `docs/fondements-entrainement.md`) ; `readiness` refuse une liste vide et ignore une HRV nulle (plus de NaN) ; « Footing + lignes droites » retombe sur un footing simple quand il n'y a pas la place (plus de bloc de durée négative).
+  - Lecture d'intervals.icu : sommeil, HRV et FC de repos se replient chacun de leur côté (la FC de repos ne tombe plus à 0) ; mesures datées après aujourd'hui ignorées ; HRV facultative.
+  - Appli : lectures concurrentes (la plus récente gagne), date recalculée au réveil de l'appli, dernière lecture réussie gardée sur le téléphone pour ne pas retomber sur le coureur fictif hors ligne, volume du graphique sans la course, plan terminé sans « prochaines semaines », champs Réglages resynchronisés, Gemini facultatif n'est plus en erreur, écrans pré-chargés hors ligne (vérifié dans un vrai navigateur).
+  - Pas de course d'au moins 3 km sur 12 mois : l'appli affiche toujours l'erreur et reste sur le coureur fictif. À traiter avec le questionnaire (saisie d'un temps de référence).
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.

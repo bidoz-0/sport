@@ -6,7 +6,7 @@ import { createCoachState, DEMO_QUESTIONNAIRE, type CoachState } from '@/lib/coa
 import { fetchRunnerData } from '@/lib/data/intervals';
 import { simulatedRunner } from '@/lib/data/simulated';
 import type { RunnerData } from '@/lib/data/types';
-import { loadSettings, loadState, resetAll, saveSettings, saveState, type Settings } from '@/lib/device/device';
+import { loadRunnerCache, loadSettings, loadState, resetAll, saveRunnerCache, saveSettings, saveState, type Settings } from '@/lib/device/device';
 import { localToday } from '@/lib/today';
 
 export interface CoachContext {
@@ -19,7 +19,8 @@ export interface CoachContext {
   syncError: string | null;
   syncing: boolean;
   sync(): Promise<void>;
-  updateSettings(s: Settings): void;
+  /** Enregistre, nettoie (espaces) et rend les réglages réellement gardés. */
+  updateSettings(s: Settings): Settings;
   rebuildPlan(): void;
   eraseAll(): void;
 }
@@ -41,24 +42,40 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [fatal, setFatal] = useState<string | null>(null);
-  const today = useMemo(() => localToday(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone), []);
+  const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [today, setToday] = useState(() => localToday(new Date(), zone()));
+  const todayRef = useRef(today);
   const settingsRef = useRef<Settings | null>(null);
+  /** Numéro de la dernière lecture lancée : une lecture plus ancienne qui finit après est jetée. */
+  const lastLoad = useRef(0);
 
-  const load = useCallback(async (s: Settings) => {
+  const load = useCallback(async (s: Settings, day: Date = todayRef.current) => {
+    const mine = ++lastLoad.current;
+    const stale = () => mine !== lastLoad.current;
     setSyncing(true);
     let d: RunnerData;
+    let error: string | null = null;
     try {
-      d = hasKeys(s) ? await fetchRunnerData(s, today) : simulatedRunner(today);
-      setSyncError(null);
+      d = hasKeys(s) ? await fetchRunnerData(s, day) : simulatedRunner(day);
+      if (!stale() && !d.simulated) saveRunnerCache(localStorage, d, new Date().toISOString());
     } catch (e) {
-      d = simulatedRunner(today);
-      setSyncError(e instanceof Error ? e.message : 'Lecture impossible.');
+      d = simulatedRunner(day);
+      error = e instanceof Error ? e.message : 'Lecture impossible.';
+      // Un plan réel ne doit pas se lire avec les chiffres du coureur fictif : on reprend la dernière lecture réussie.
+      const saved = loadState(localStorage);
+      const cache = loadRunnerCache(localStorage);
+      if (saved && !saved.simulated && cache) {
+        d = cache.data;
+        error += ' Données de la montre du ' + cache.fetchedAt.slice(0, 10).split('-').reverse().join('/') + ' (dernière lecture réussie).';
+      }
     }
+    if (stale()) return;
+    setSyncError(error);
     setData(d);
     // Un plan bâti sur le coureur fictif n'a plus de sens dès que les vraies données arrivent : on le refait.
     let st = loadState(localStorage);
     if (!st || (st.simulated && !d.simulated)) {
-      const made = createCoachState(DEMO_QUESTIONNAIRE, d, today);
+      const made = createCoachState(DEMO_QUESTIONNAIRE, d, day);
       if (!made.ok) {
         setFatal('Plan refusé par les garde-fous : ' + made.violations.map(v => v.message).join(' ; '));
         setSyncing(false);
@@ -69,7 +86,7 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
     }
     setState(st);
     setSyncing(false);
-  }, [today]);
+  }, []);
 
   useEffect(() => {
     const s = loadSettings(localStorage);
@@ -77,7 +94,15 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
     setSettings(s);
     void load(s);
     const onVisible = () => {
-      if (document.visibilityState === 'visible' && settingsRef.current && hasKeys(settingsRef.current)) void load(settingsRef.current);
+      if (document.visibilityState !== 'visible' || !settingsRef.current) return;
+      // La PWA peut rester ouverte en arrière-plan plusieurs jours : on recalcule la date au réveil.
+      const now = localToday(new Date(), zone());
+      const changed = toIso(now) !== toIso(todayRef.current);
+      if (changed) {
+        todayRef.current = now;
+        setToday(now);
+      }
+      if (changed || hasKeys(settingsRef.current)) void load(settingsRef.current, now);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -93,13 +118,14 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
       settings,
       syncError,
       syncing,
-      sync: () => load(settings),
+      sync: () => load(settings, todayRef.current),
       updateSettings(s) {
         saveSettings(localStorage, s);
         const clean = loadSettings(localStorage);
         settingsRef.current = clean;
         setSettings(clean);
         void load(clean);
+        return clean;
       },
       rebuildPlan() {
         const made = createCoachState(state.questionnaire ?? DEMO_QUESTIONNAIRE, data, today, state.ambition);

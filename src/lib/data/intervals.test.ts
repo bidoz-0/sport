@@ -61,6 +61,47 @@ describe('lecture d’intervals.icu', () => {
     expect(data.days).toHaveLength(30);
   });
 
+  it('une FC de repos manquante un jour reprend la valeur de la veille, pas 0', async () => {
+    const holes = wellness.map((w, i) => (i === 29 ? { ...w, restingHR: null } : { ...w, restingHR: 50 + (i % 3) }));
+    const { fn } = fakeFetch({ activities, wellness: holes });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    expect(data.days.at(-1)!.rhr).toBe(holes[28]!.restingHR);
+    expect(data.days.every(d => d.rhr > 0)).toBe(true);
+  });
+
+  it('une HRV manquante ou nulle un jour garde pourtant le sommeil du jour, chaque mesure se repliant séparément', async () => {
+    const holes = wellness.map((w, i) => (i === 29 ? { ...w, hrv: 0, sleepSecs: 5 * 3600 } : w));
+    const { fn } = fakeFetch({ activities, wellness: holes });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    const last = data.days.at(-1)!;
+    expect(last.sleep).toBeCloseTo(5);
+    expect(last.hrv).toBe(wellness[28]!.hrv);
+  });
+
+  it('un jour avec seulement la HRV garde cette HRV et reprend le sommeil de la veille', async () => {
+    const holes = wellness.map((w, i) => (i === 29 ? { id: w.id, hrv: 77 } : w));
+    const { fn } = fakeFetch({ activities, wellness: holes });
+    const last = (await fetchRunnerData(SETTINGS, today, fn)).days.at(-1)!;
+    expect(last.hrv).toBe(77);
+    expect(last.sleep).toBeCloseTo(7.5);
+  });
+
+  it('ignore les mesures datées après aujourd’hui (décalage de fuseau) au lieu de rendre aucun jour', async () => {
+    const future = [...wellness, { id: isoDaysAgo(-1), sleepSecs: 3600, hrv: 1, restingHR: 40 }];
+    const { fn } = fakeFetch({ activities, wellness: future });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    expect(data.days.at(-1)!.date).toBe(isoDaysAgo(0));
+    const onlyFuture = [{ id: isoDaysAgo(-1), sleepSecs: 3600, hrv: 60, restingHR: 40 }];
+    await expect(fetchRunnerData(SETTINGS, today, fakeFetch({ activities, wellness: onlyFuture }).fn)).rejects.toBeInstanceOf(IntervalsError);
+  });
+
+  it('sans HRV du tout, l’appli marche quand même avec le sommeil (HRV à 0 = inconnue)', async () => {
+    const noHrv = wellness.map(w => ({ ...w, hrv: null }));
+    const { fn } = fakeFetch({ activities, wellness: noHrv });
+    const data = await fetchRunnerData(SETTINGS, today, fn);
+    expect(data.days.every(d => d.hrv === 0 && d.sleep > 0)).toBe(true);
+  });
+
   it('clé refusée : erreur claire', async () => {
     const { fn } = fakeFetch({ status: 401 });
     await expect(fetchRunnerData(SETTINGS, today, fn)).rejects.toThrow(/clé/i);

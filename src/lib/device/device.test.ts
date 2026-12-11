@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_QUESTIONNAIRE, createCoachState } from '../coach/state';
 import { simulatedRunner } from '../data/simulated';
-import { loadSettings, loadState, saveSettings, saveState, resetAll, type KeyValueStorage } from './device';
+import { loadRunnerCache, loadSettings, loadState, saveRunnerCache, saveSettings, saveState, resetAll, type KeyValueStorage } from './device';
 
 function fakeStorage(): KeyValueStorage & { raw: Map<string, string> } {
   const raw = new Map<string, string>();
@@ -43,5 +43,25 @@ describe('données gardées sur le téléphone', () => {
     saveSettings(s, { intervalsKey: 'a', athleteId: 'b', geminiKey: 'c' });
     resetAll(s);
     expect(s.raw.size).toBe(0);
+  });
+
+  it('dernières données de la montre : relues telles quelles, avec la date de lecture ; jamais les données fictives', () => {
+    const s = fakeStorage();
+    expect(loadRunnerCache(s)).toBeNull();
+    const real = { ...simulatedRunner(today), simulated: false };
+    saveRunnerCache(s, real, '2026-12-10T08:00:00.000Z');
+    expect(loadRunnerCache(s)).toEqual({ data: real, fetchedAt: '2026-12-10T08:00:00.000Z' });
+    const sim = fakeStorage();
+    saveRunnerCache(sim, simulatedRunner(today), '2026-12-10T08:00:00.000Z');
+    expect(loadRunnerCache(sim)).toBeNull();
+    s.raw.set('allure.donnees', '{oups');
+    expect(loadRunnerCache(s)).toBeNull();
+  });
+
+  it('tout effacer retire aussi les données gardées', () => {
+    const s = fakeStorage();
+    saveRunnerCache(s, { ...simulatedRunner(today), simulated: false }, 'x');
+    resetAll(s);
+    expect(loadRunnerCache(s)).toBeNull();
   });
 });

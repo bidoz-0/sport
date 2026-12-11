@@ -1,5 +1,5 @@
 'use client';
-import { DISTANCES, formatTime } from '@/engine';
+import { DISTANCES, formatTime, trainingKm } from '@/engine';
 import { Notices } from '@/components/Notices';
 import { SessionLegend, SessionTrack } from '@/components/SessionTrack';
 import { LaneLegend } from '@/components/LaneLegend';
@@ -17,7 +17,7 @@ export default function PlanPage() {
   const raceDay = plan.weeks.at(-1)!.sessions.find(s => s.type === 'race') ?? plan.weeks.at(-1)!.sessions[6]!;
   const two = plan.weeks.slice(wi, wi + 2);
   const rest = plan.weeks.slice(wi + 2);
-  const max = Math.max(...plan.weeks.map(w => w.km));
+  const max = Math.max(...plan.weeks.map(trainingKm), 1);
   const upcoming = two.flatMap(w => w.sessions).filter(s => s.date >= coach.todayIso && s.type !== 'rest');
   let acc = 0;
 
@@ -76,9 +76,9 @@ export default function PlanPage() {
                   <span className="n">{w.index + 1}</span>
                   <span>
                     <span className={'vol ' + (race ? 'race' : w.recovery ? 'rec' : w.taper ? 'tap' : '')}
-                      style={{ display: 'block', width: Math.round((w.km / max) * 100) + '%' }} />
+                      style={{ display: 'block', width: Math.round((trainingKm(w) / max) * 100) + '%' }} />
                   </span>
-                  <span className="km">{Math.round(w.km)} <small>km{w.recovery ? ' · allégée' : race ? ' · course' : ''}</small></span>
+                  <span className="km">{Math.round(trainingKm(w))} <small>km{w.recovery ? ' · allégée' : race ? ' · course' : ''}</small></span>
                 </div>
               );
             })}
