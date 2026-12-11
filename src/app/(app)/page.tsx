@@ -19,7 +19,7 @@ export default function TodayPage() {
   const coach = useCoach();
   const [running, setRunning] = useState(false);
   const { plan } = coach.state;
-  const v = todayView(plan, coach.data.days, coach.todayIso);
+  const v = todayView(plan, coach.data.days, coach.todayIso, coach.pain);
   const r = v.readiness;
   const s = v.session;
   const next = plan.weeks.flatMap(w => w.sessions).find(x => x.date > coach.todayIso && x.type !== 'rest');

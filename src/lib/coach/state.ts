@@ -13,6 +13,8 @@ export interface CoachState {
   simulated: boolean;
   /** Vrai tant que le plan vient du questionnaire de démonstration (le coureur n'a pas encore répondu). Absent des anciens plans : provisoires. */
   provisional?: boolean;
+  /** Jours où le coureur a signalé une douleur (garde-fou 4). */
+  painDates?: string[];
   createdAt: string;
 }
 

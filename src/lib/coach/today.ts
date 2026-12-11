@@ -13,10 +13,11 @@ export interface TodayView {
 }
 
 /** days : historique jusqu'à aujourd'hui inclus (le dernier jour est aujourd'hui). */
-export function todayView(plan: Plan, days: DayMetrics[], todayIso: string): TodayView {
+/** pain : le coureur a signalé une douleur aujourd'hui (garde-fou 4). */
+export function todayView(plan: Plan, days: DayMetrics[], todayIso: string, pain = false): TodayView {
   const week = plan.weeks.find(w => w.sessions.some(s => s.date === todayIso)) ?? null;
   const planned = week?.sessions.find(s => s.date === todayIso) ?? null;
-  const r = readiness(days);
+  const r = readiness(pain ? [...days.slice(0, -1), { ...days.at(-1)!, pain: true }] : days);
   const paces = trainingPaces(week?.vdot ?? plan.weeks[0]!.vdot);
   const adaptation = planned ? adaptSession(planned, r, paces) : null;
   return { week, planned, session: adaptation ? adaptation.after : planned, adaptation, readiness: r, paces };

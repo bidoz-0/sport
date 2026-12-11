@@ -12,7 +12,7 @@ import { cap, frDate, km1 } from '@/lib/ui/format';
 export default function PlanPage() {
   const coach = useCoach();
   const { plan, goal } = coach.state;
-  const v = todayView(plan, coach.data.days, coach.todayIso);
+  const v = todayView(plan, coach.data.days, coach.todayIso, coach.pain);
   const wi = v.week?.index ?? (coach.todayIso < plan.weeks[0]!.sessions[0]!.date ? 0 : plan.weeks.length - 1);
   const raceDay = plan.weeks.at(-1)!.sessions.find(s => s.type === 'race') ?? plan.weeks.at(-1)!.sessions[6]!;
   const two = plan.weeks.slice(wi, wi + 2);

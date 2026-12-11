@@ -445,3 +445,10 @@ a.sync { text-decoration: none; }
 .rows.fields > .why, .rows.fields > .btn { margin: 12px 16px; }
 .lane a.slot { text-decoration: none; }
 .rm-row .dur { white-space: nowrap; }
+
+/* Liste de choix du Coach : lignes touchables façon Réglages */
+.row-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: transparent; color: var(--text); font: 17px/1.25 var(--display); text-align: left; position: relative; }
+.row-btn + .row-btn::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--sep); }
+.row-btn[aria-pressed=true] { background: var(--tile); }
+.row-btn[disabled] { opacity: .45; }
+.row-btn .muted { font-size: 14px; text-align: right; }

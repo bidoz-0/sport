@@ -59,4 +59,11 @@ describe('écran Aujourd’hui', () => {
     const v = todayView(plan, nights({}), quality.date);
     expect(v.paces.T).toBeGreaterThan(3);
   });
+
+  it('douleur signalée par le coureur : repos et conseil de consulter, même avec une forme parfaite', () => {
+    const v = todayView(plan, nights({}), quality.date, true);
+    expect(v.readiness.cause).toBe('douleur');
+    expect(v.session?.type).toBe('rest');
+    expect(v.adaptation?.reason).toMatch(/consulte/i);
+  });
 });

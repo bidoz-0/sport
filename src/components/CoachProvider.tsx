@@ -2,6 +2,7 @@
 /* Tout l'état de l'appli vit ici, dans le téléphone : réglages, plan, données de la montre (lues dans intervals.icu à l'ouverture). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { toIso, type Ambition, type Questionnaire } from '@/engine';
+import { moveSession, painToday, setPain } from '@/lib/coach/actions';
 import { createCoachState, DEMO_QUESTIONNAIRE, type CoachState } from '@/lib/coach/state';
 import { fetchRunnerData } from '@/lib/data/intervals';
 import { simulatedRunner } from '@/lib/data/simulated';
@@ -23,6 +24,11 @@ export interface CoachContext {
   updateSettings(s: Settings): Settings;
   /** Crée le plan à partir des réponses du questionnaire. Rend un message d'erreur si les garde-fous le refusent. */
   createPlan(q: Questionnaire, ambition: Ambition, weeks: number): string | null;
+  /** Douleur signalée aujourd'hui. */
+  pain: boolean;
+  setPain(pain: boolean): void;
+  /** Décale une séance de la semaine. Rend la raison du refus, ou null si c'est fait. */
+  moveSession(weekIndex: number, fromDay: number, toDay: number): string | null;
   rebuildPlan(): void;
   eraseAll(): void;
 }
@@ -134,6 +140,20 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
         if (!made.ok) return 'Plan refusé par les garde-fous : ' + made.violations.map(v => v.message).join(' ; ');
         saveState(localStorage, made.state);
         setState(made.state);
+        return null;
+      },
+      pain: painToday(state, toIso(today)),
+      setPain(pain) {
+        const next = setPain(state, toIso(today), pain);
+        saveState(localStorage, next);
+        setState(next);
+      },
+      moveSession(weekIndex, fromDay, toDay) {
+        const r = moveSession(state.plan, weekIndex, fromDay, toDay, toIso(today));
+        if (!r.ok) return r.why;
+        const next = { ...state, plan: r.plan };
+        saveState(localStorage, next);
+        setState(next);
         return null;
       },
       rebuildPlan() {
