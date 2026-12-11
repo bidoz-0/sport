@@ -54,21 +54,24 @@ const HRV_ROLLING_DAYS = 7;
 const SLEEP_REST_H = 5;
 const SLEEP_CAUTION_H = 6.3;
 
+/** Une HRV à 0 ou absente est une mesure manquante : on l'ignore (le logarithme donnerait −∞ ou NaN). */
+const hasHrv = (d: DayMetrics) => Number.isFinite(d.hrv) && d.hrv > 0;
 const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
 
 /** Verdict du jour idx (par défaut le dernier), à partir des jours qui précèdent. */
 export function readiness(days: DayMetrics[], idx = days.length - 1): Readiness {
-  const today = days[idx]!;
-  const win = days.slice(Math.max(0, idx - HRV_WINDOW), idx);
+  const today = days[idx];
+  if (!today) throw new RangeError('readiness : aucun jour de mesures pour ce rang.');
+  const win = days.slice(Math.max(0, idx - HRV_WINDOW), idx).filter(hasHrv);
   const week = days.slice(Math.max(0, idx - 7), idx);
 
   const hrvKnown = win.length >= MIN_HRV_HISTORY;
   const lnWin = win.map(d => Math.log(d.hrv));
   const lnMean = hrvKnown ? mean(lnWin) : NaN;
   const sd = hrvKnown ? Math.sqrt(mean(lnWin.map(x => (x - lnMean) ** 2))) || 1 : 1;
-  const z = hrvKnown ? (Math.log(today.hrv) - lnMean) / sd : 0;
-  const rolling = days.slice(Math.max(0, idx - HRV_ROLLING_DAYS + 1), idx + 1).map(d => Math.log(d.hrv));
-  const rollingZ = hrvKnown ? (mean(rolling) - lnMean) / sd : 0;
+  const z = hrvKnown && hasHrv(today) ? (Math.log(today.hrv) - lnMean) / sd : 0;
+  const rolling = days.slice(Math.max(0, idx - HRV_ROLLING_DAYS + 1), idx + 1).filter(hasHrv).map(d => Math.log(d.hrv));
+  const rollingZ = hrvKnown && rolling.length ? (mean(rolling) - lnMean) / sd : 0;
   const hrvMean = hrvKnown ? Math.exp(lnMean) : NaN;
   const sleep7 = week.length ? mean(week.map(d => d.sleep)) : today.sleep;
   const atl = week.length ? mean(week.map(d => d.load ?? 0)) : 0;

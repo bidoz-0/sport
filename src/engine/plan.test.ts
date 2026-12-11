@@ -157,3 +157,17 @@ describe('Coureur à faible volume (débutant, reprise)', () => {
     expect(failures.slice(0, 5)).toEqual([]);
   });
 });
+
+describe('Allures du plan : paliers de VDOT', () => {
+  it('le VDOT du plan atteint la cible à la dernière réestimation, puis la garde', () => {
+    for (const [weeks, distance] of [[8, '5k'], [12, '10k'], [14, 'semi'], [18, 'marathon']] as const) {
+      const q: Questionnaire = { ...coureur, distance };
+      const goal = proposeGoal(q, 45, weeks);
+      const plan = buildPlan(q, goal, 45, current(25), START);
+      const vdots = plan.weeks.map(w => w.vdot);
+      expect(vdots[0]).toBeCloseTo(45, 6);
+      expect(vdots.at(-1)).toBeCloseTo(goal.vdotTarget, 6);
+      expect(vdots).toEqual([...vdots].sort((a, b) => a - b));
+    }
+  });
+});

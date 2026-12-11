@@ -58,6 +58,17 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
 
 - **11/12/2026 (nettoyage)** : restes des anciennes pistes retirés (variables d'environnement `.env`, script `start`, option serveur inutile, mentions Supabase/Vercel dans les commentaires et le README, consigne « secrets en variables d'environnement » du CLAUDE.md). Gardés exprès : `prototype/` (c'est l'artifact claude.ai publié, référence visuelle ; son `engine.js` est l'ancien moteur), le moteur, la CI et le workflow Pages.
 
+- **11/12/2026 (audit Gemini, bugs corrigés)** : chaque point a été vérifié dans le code avant correction. Tous les bugs étaient réels, sauf le nettoyage doc (déjà fait par la PR #8).
+  - Moteur (tests d'abord) : le VDOT du plan atteint maintenant la cible au dernier palier de 4 semaines (avant : 8/12 du gain sur 12 semaines, documenté dans `SPEC.md` et `docs/fondements-entrainement.md`) ; `readiness` refuse une liste vide et ignore une HRV nulle (plus de NaN) ; « Footing + lignes droites » retombe sur un footing simple quand il n'y a pas la place (plus de bloc de durée négative).
+  - Lecture d'intervals.icu : sommeil, HRV et FC de repos se replient chacun de leur côté (la FC de repos ne tombe plus à 0) ; mesures datées après aujourd'hui ignorées ; HRV facultative.
+  - Appli : lectures concurrentes (la plus récente gagne), date recalculée au réveil de l'appli, dernière lecture réussie gardée sur le téléphone pour ne pas retomber sur le coureur fictif hors ligne, volume du graphique sans la course, plan terminé sans « prochaines semaines », champs Réglages resynchronisés, Gemini facultatif n'est plus en erreur, écrans pré-chargés hors ligne (vérifié dans un vrai navigateur).
+  - Pas de course d'au moins 3 km sur 12 mois : l'appli affiche toujours l'erreur et reste sur le coureur fictif. À traiter avec le questionnaire (saisie d'un temps de référence).
+
+- **11/12/2026 (questionnaire et Objectif)** : écran `/objectif` (4 étapes : objectif et date de course, rythme, historique, objectif proposé avec ambition et durée), porté du prototype, logique pure testée dans `src/lib/coach/onboarding.ts`. Le plan de départ reste celui du coureur fictif, marqué **provisoire** (bannière sur Aujourd'hui) jusqu'à ce que le coureur réponde ; « Refaire le questionnaire » dans Réglages. Test : toutes les durées de 6 à 26 semaines × 4 distances × 3 ambitions donnent un plan sans infraction. Non repris du prototype : l'étape « Santé et contexte » (blessures, autres sports, piste, côtes), car le moteur ne s'en sert pas encore. Date de course : le moteur place la course le dimanche de la dernière semaine.
+
+- **11/12/2026 (actions rapides du Coach, sans Gemini)** : écran Coach avec « J'ai mal aujourd'hui » (garde-fou 4 : repos et conseil de consulter, mémorisé pour la journée) et « Décaler une séance » (vers un jour de repos de la semaine, refusé par `canMove` si deux séances intenses se touchent, puis le plan entier repasse par `checkPlan`). Logique testée dans `src/lib/coach/actions.ts`.
+- **Prochaine étape** : bilan de séance (`review.ts` : il faut lire les tours de chaque course dans intervals.icu), puis écriture du plan vers intervals.icu, puis Gemini. Cas encore ouvert : aucune course d'au moins 3 km sur 12 mois (saisie d'un temps de référence).
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.

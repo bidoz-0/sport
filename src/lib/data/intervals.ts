@@ -72,20 +72,25 @@ export async function fetchRunnerData(settings: IntervalsSettings, today: Date, 
   runs.sort((a, b) => a.date.localeCompare(b.date));
   if (!runs.length) throw new IntervalsError('Aucune course trouvée dans intervals.icu sur les 12 derniers mois : il en faut au moins une pour calculer ton niveau. Importe ton historique Garmin dans intervals.icu (voir docs/mise-en-route.md).');
 
-  const known = wellness
-    .filter(w => w.sleepSecs && w.hrv)
-    .sort((a, b) => a.id.localeCompare(b.id));
-  if (!known.length) throw new IntervalsError('intervals.icu n’a ni sommeil ni HRV sur les 8 dernières semaines : vérifie que la montre synchronise bien ces mesures.');
+  // Chaque mesure se replie séparément : un jour sans FC de repos garde son sommeil et sa HRV, et inversement.
+  // Une valeur nulle ou négative est une mesure manquante. Les mesures datées après aujourd'hui (fuseau) sont ignorées.
+  const valid = (v: number | null | undefined) => (typeof v === 'number' && v > 0 ? v : undefined);
+  const known = wellness.filter(w => w.id <= newest).sort((a, b) => a.id.localeCompare(b.id));
+  const sleepKnown = known.filter(w => valid(w.sleepSecs));
+  if (!sleepKnown.length) throw new IntervalsError('intervals.icu n’a pas de sommeil sur les 8 dernières semaines : vérifie que la montre synchronise bien cette mesure.');
 
-  // Un jour sans mesure (montre pas encore synchronisée) reprend la dernière valeur connue ; avant la première mesure, la première.
   const byId = new Map(known.map(w => [w.id, w]));
+  const first = (pick: (w: Wellness) => number | null | undefined) => known.map(w => valid(pick(w))).find(v => v !== undefined) ?? 0;
+  // Avant la première mesure d'une valeur, on prend cette première mesure ; ensuite, la dernière connue.
+  let sleepSecs = first(w => w.sleepSecs), hrv = first(w => w.hrv), rhr = first(w => w.restingHR);
   const days: DayMetrics[] = [];
-  let prev = known[0]!;
   for (let d = new Date(known[0]!.id.replace(/-/g, '/')); toIso(d) <= newest; d = addDays(d, 1)) {
     const date = toIso(d);
-    const w = byId.get(date) ?? prev;
-    prev = w;
-    days.push({ date, sleep: w.sleepSecs! / 3600, hrv: w.hrv!, rhr: w.restingHR ?? prev.restingHR ?? 0, load: loadByDate.get(date) ?? 0 });
+    const w = byId.get(date);
+    sleepSecs = valid(w?.sleepSecs) ?? sleepSecs;
+    hrv = valid(w?.hrv) ?? hrv;
+    rhr = valid(w?.restingHR) ?? rhr;
+    days.push({ date, sleep: sleepSecs / 3600, hrv, rhr, load: loadByDate.get(date) ?? 0 });
   }
 
   // Niveau : la meilleure course des 8 dernières semaines ; à défaut, la meilleure des 12 mois (borne haute après une pause).

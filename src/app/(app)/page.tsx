@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { formatHours } from '@/engine';
 import { Icon } from '@/components/Icon';
 import { LaneLegend } from '@/components/LaneLegend';
-import { SyncError } from '@/components/Notices';
+import { ProvisionalPlan, SyncError } from '@/components/Notices';
 import { RunMode } from '@/components/RunMode';
 import { SessionTrack, StructureList } from '@/components/SessionTrack';
 import { TopBar } from '@/components/TopBar';
@@ -19,7 +19,7 @@ export default function TodayPage() {
   const coach = useCoach();
   const [running, setRunning] = useState(false);
   const { plan } = coach.state;
-  const v = todayView(plan, coach.data.days, coach.todayIso);
+  const v = todayView(plan, coach.data.days, coach.todayIso, coach.pain);
   const r = v.readiness;
   const s = v.session;
   const next = plan.weeks.flatMap(w => w.sessions).find(x => x.date > coach.todayIso && x.type !== 'rest');
@@ -32,6 +32,7 @@ export default function TodayPage() {
     <>
       <TopBar title="Aujourd’hui" simulated={coach.data.simulated} synced={!coach.data.simulated} />
       <SyncError coach={coach} />
+      <ProvisionalPlan coach={coach} />
 
       {v.adaptation && (
         <div className="changed">

@@ -216,8 +216,9 @@ export function buildPlan(q: Questionnaire, goal: Goal, vdotNow: number, current
     const target = vol.taper ? Math.min(vol.km, lastLoadKm * taperShare(weeks - w))
                  : vol.recovery ? Math.min(vol.km, lastLoadKm * RECOVERY_SHARE)
                  : Math.min(vol.km, lastLoadKm * MAX_VOLUME_INCREASE);
-    // Allures : le VDOT monte vers la cible par paliers de 4 semaines (réestimation).
-    const vdot = vdotNow + (goal.vdotTarget - vdotNow) * Math.min(1, (Math.floor(w / 4) * 4) / weeks);
+    // Allures : le VDOT monte vers la cible par paliers de 4 semaines (réestimation, Daniels), et atteint la cible au dernier palier.
+    const lastStep = Math.floor((weeks - 1) / 4) * 4;
+    const vdot = vdotNow + (goal.vdotTarget - vdotNow) * (lastStep ? Math.min(1, (Math.floor(w / 4) * 4) / lastStep) : 0);
     const p = trainingPaces(vdot);
     const nQ = ph === 'taper' || ph === 'base' ? 1 : q.freq >= 4 && !vol.recovery ? 2 : 1;
     // Garde-fou 3 : pas de qualité le lendemain d'une séance intense, ni la veille de la course.

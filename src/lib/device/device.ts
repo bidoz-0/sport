@@ -1,6 +1,7 @@
 /* Tout ce que l'appli garde, sur le téléphone seulement (localStorage) : réglages, clés et plan.
    Rien ne part vers un serveur à nous : il n'y en a pas. */
 import type { CoachState } from '../coach/state';
+import type { RunnerData } from '../data/types';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -16,6 +17,7 @@ export interface Settings {
 
 const SETTINGS_KEY = 'allure.reglages';
 const STATE_KEY = 'allure.etat';
+const DATA_KEY = 'allure.donnees';
 const EMPTY: Settings = { intervalsKey: '', athleteId: '', geminiKey: '' };
 
 function readJson(storage: KeyValueStorage, key: string): unknown {
@@ -49,7 +51,27 @@ export function saveState(storage: KeyValueStorage, state: CoachState): void {
   storage.setItem(STATE_KEY, JSON.stringify(state));
 }
 
+/** Dernière lecture réussie d'intervals.icu : sert quand la synchro échoue (hors ligne), pour ne pas retomber sur le coureur fictif. */
+export interface RunnerCache { data: RunnerData; fetchedAt: string }
+
+export function saveRunnerCache(storage: KeyValueStorage, data: RunnerData, fetchedAt: string): void {
+  if (data.simulated) return;
+  try {
+    storage.setItem(DATA_KEY, JSON.stringify({ data, fetchedAt }));
+  } catch {
+    // stockage plein : on s'en passe, la synchro suivante réessaiera
+  }
+}
+
+export function loadRunnerCache(storage: KeyValueStorage): RunnerCache | null {
+  const v = readJson(storage, DATA_KEY) as Partial<RunnerCache> | null;
+  const d = v?.data;
+  return d && d.simulated === false && Array.isArray(d.days) && d.days.length && Array.isArray(d.runs) && d.reference && typeof v?.fetchedAt === 'string'
+    ? { data: d, fetchedAt: v.fetchedAt } : null;
+}
+
 export function resetAll(storage: KeyValueStorage): void {
+  storage.removeItem(DATA_KEY);
   storage.removeItem(SETTINGS_KEY);
   storage.removeItem(STATE_KEY);
 }

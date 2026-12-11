@@ -33,4 +33,21 @@ describe('création du plan du coureur', () => {
     if (!prudent.ok || !ambitieux.ok) throw new Error('plan refusé');
     expect(ambitieux.state.goal.time).toBeLessThan(prudent.state.goal.time);
   });
+
+  it('un plan bâti sur le questionnaire de démonstration est provisoire, un autre non', () => {
+    if (!r.ok) throw new Error('plan refusé');
+    expect(r.state.provisional).toBe(true);
+    const own = createCoachState({ ...DEMO_QUESTIONNAIRE }, data, TODAY);
+    if (!own.ok) throw new Error('plan refusé');
+    expect(own.state.provisional).toBe(false);
+  });
+
+  it('toutes les durées proposées par l’écran Objectif (6 à 26 semaines) donnent un plan sans infraction', () => {
+    for (const distance of ['5k', '10k', 'semi', 'marathon'] as const)
+      for (const ambition of ['prudent', 'propose', 'ambitieux'] as const)
+        for (let weeks = 6; weeks <= 26; weeks++) {
+          const made = createCoachState({ ...DEMO_QUESTIONNAIRE, distance }, data, TODAY, ambition, weeks);
+          expect(made.ok, `${distance} ${ambition} ${weeks} sem.`).toBe(true);
+        }
+  });
 });

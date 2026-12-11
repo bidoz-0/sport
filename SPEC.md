@@ -37,6 +37,7 @@ construit le plan, l'adapte au quotidien et fait le bilan de chaque séance.
 
 ### 3.3 Méthode
 - Allures **Daniels (VDOT)** calculées depuis les performances.
+- **Paliers de VDOT dans le plan** : les allures d'entraînement montent par paliers de 4 semaines, du VDOT actuel au VDOT de l'objectif, qu'elles atteignent au **dernier palier** (ex. plan de 12 semaines : semaines 1-4 au VDOT actuel, 5-8 à mi-chemin, 9-12 au VDOT cible). Cela imite la réestimation du VDOT toutes les 4 à 6 semaines après une course ou un test (Daniels). Décision du 11/12/2026 : l'ancienne formule s'arrêtait à 8/12 du gain et la cible n'était jamais utilisée à l'entraînement. Sous 5 semaines de plan, pas de palier : allures au VDOT actuel.
 - Répartition **80/20** (80 % facile, 20 % intensité).
 
 ### 3.4 Plan

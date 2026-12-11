@@ -1,5 +1,5 @@
 'use client';
-import { addDays, DISTANCES, formatPace, formatTime, predictRaceTime, toIso, trainingPaces } from '@/engine';
+import { addDays, DISTANCES, formatPace, formatTime, predictRaceTime, toIso, trainingKm, trainingPaces } from '@/engine';
 import { Icon } from '@/components/Icon';
 import { Notices } from '@/components/Notices';
 import { TopBar } from '@/components/TopBar';
@@ -22,7 +22,10 @@ export default function ProgressionPage() {
     pastKm.push(coach.data.runs.filter(r => r.date >= a && r.date < b).reduce((x, r) => x + r.km, 0));
   }
   const wi = plan.weeks.findIndex(w => w.sessions.some(s => s.date === coach.todayIso));
-  const planKm = plan.weeks.slice(Math.max(0, wi), Math.max(0, wi) + 6).map(w => w.km);
+  // Plan terminé (aujourd'hui après la dernière séance) : plus rien à venir. Avant le début : on part de la semaine 1.
+  const finished = wi === -1 && coach.todayIso > plan.weeks.at(-1)!.sessions.at(-1)!.date;
+  // Volume d'entraînement : la course elle-même ne compte pas (sinon la semaine de course gonfle le graphique d'affûtage).
+  const planKm = finished ? [] : plan.weeks.slice(Math.max(0, wi), Math.max(0, wi) + 6).map(trainingKm);
   const all = [...pastKm, ...planKm];
   const max = Math.max(...all, 1);
 

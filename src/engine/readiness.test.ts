@@ -65,4 +65,17 @@ describe('Forme du jour', () => {
   it('la moyenne de sommeil sur 7 jours ne compte que les nuits connues', () => {
     expect(readiness(history({}, 3)).sleep7).toBeCloseTo(7.5, 6);
   });
+
+  it('sans aucun jour, refuse de rendre un verdict au lieu de planter sur undefined', () => {
+    expect(() => readiness([])).toThrow(/aucun jour/i);
+  });
+
+  it('une HRV à 0 (mesure absente) ne produit jamais de NaN : elle est ignorée', () => {
+    const h = history();
+    h[10]!.hrv = 0;
+    h.at(-1)!.hrv = 0;
+    const r = readiness(h);
+    for (const v of [r.hrvZ, r.hrvRollingZ, r.hrvMean]) expect(Number.isFinite(v)).toBe(true);
+    expect(r.verdict).toBe('pret');
+  });
 });
