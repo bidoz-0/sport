@@ -1,4 +1,4 @@
-/* État du coach : ce que l'appli garde du coureur (Supabase en production). */
+/* État du coach : ce que l'appli garde du coureur (stocké sur le téléphone). */
 import { buildPlan, checkPlan, proposeGoal, toIso, type Ambition, type Goal, type Plan, type Questionnaire, type Violation } from '@/engine';
 import type { RunnerData } from '../data/types';
 import { startingPoint } from './start';
