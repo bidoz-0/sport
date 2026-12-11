@@ -64,6 +64,8 @@ Le prototype est en ligne (privé, visible par l'utilisateur seulement) : https:
   - Appli : lectures concurrentes (la plus récente gagne), date recalculée au réveil de l'appli, dernière lecture réussie gardée sur le téléphone pour ne pas retomber sur le coureur fictif hors ligne, volume du graphique sans la course, plan terminé sans « prochaines semaines », champs Réglages resynchronisés, Gemini facultatif n'est plus en erreur, écrans pré-chargés hors ligne (vérifié dans un vrai navigateur).
   - Pas de course d'au moins 3 km sur 12 mois : l'appli affiche toujours l'erreur et reste sur le coureur fictif. À traiter avec le questionnaire (saisie d'un temps de référence).
 
+- **11/12/2026 (questionnaire et Objectif)** : écran `/objectif` (4 étapes : objectif et date de course, rythme, historique, objectif proposé avec ambition et durée), porté du prototype, logique pure testée dans `src/lib/coach/onboarding.ts`. Le plan de départ reste celui du coureur fictif, marqué **provisoire** (bannière sur Aujourd'hui) jusqu'à ce que le coureur réponde ; « Refaire le questionnaire » dans Réglages. Test : toutes les durées de 6 à 26 semaines × 4 distances × 3 ambitions donnent un plan sans infraction. Non repris du prototype : l'étape « Santé et contexte » (blessures, autres sports, piste, côtes), car le moteur ne s'en sert pas encore. Date de course : le moteur place la course le dimanche de la dernière semaine.
+
 ## Décisions clés (le détail est dans SPEC.md)
 
 - Données : Garmin → intervals.icu → appli. Pas d'accès direct à Garmin ni à Strava.

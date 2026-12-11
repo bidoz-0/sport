@@ -11,6 +11,8 @@ export interface CoachState {
   plan: Plan;
   /** Vrai si le plan a été construit sur les données du coureur fictif. */
   simulated: boolean;
+  /** Vrai tant que le plan vient du questionnaire de démonstration (le coureur n'a pas encore répondu). Absent des anciens plans : provisoires. */
+  provisional?: boolean;
   createdAt: string;
 }
 
@@ -26,5 +28,5 @@ export function createCoachState(q: Questionnaire, data: RunnerData, today: Date
   const plan = buildPlan(q, goal, start.vdot, start.current, today);
   const violations = checkPlan(plan);
   if (violations.length) return { ok: false, violations };
-  return { ok: true, state: { version: 1, questionnaire: q, ambition, goal, plan, simulated: data.simulated, createdAt: toIso(today) } };
+  return { ok: true, state: { version: 1, questionnaire: q, ambition, goal, plan, simulated: data.simulated, provisional: q === DEMO_QUESTIONNAIRE, createdAt: toIso(today) } };
 }

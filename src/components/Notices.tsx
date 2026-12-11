@@ -16,6 +16,17 @@ export function SyncError({ coach }: { coach: CoachContext }) {
   );
 }
 
+/** Tant que le coureur n'a pas répondu au questionnaire, le plan est celui du coureur fictif : on le dit et on propose de répondre. */
+export function ProvisionalPlan({ coach }: { coach: CoachContext }) {
+  if (coach.state.provisional === false) return null;
+  return (
+    <p className="notice">
+      <Icon name="alert" />
+      <span><b>Plan provisoire.</b> Il vient de réponses types, pas des tiennes. <Link href="/objectif">Répondre au questionnaire</Link></span>
+    </p>
+  );
+}
+
 /** Rappel honnête : données simulées tant qu'intervals.icu n'est pas relié. */
 export function Notices({ coach, skipSyncError }: { coach: CoachContext; skipSyncError?: boolean }) {
   return (

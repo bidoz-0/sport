@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { useCoach } from '@/components/CoachProvider';
 import { TopBar } from '@/components/TopBar';
@@ -85,6 +86,7 @@ export default function SettingsPage() {
 
       <div className="actions">
         <button className="btn quiet" type="button" onClick={coach.sync} disabled={coach.syncing}>{coach.syncing ? 'Synchronisation…' : 'Synchroniser maintenant'}</button>
+        <Link className="btn quiet" href="/objectif">Refaire le questionnaire et l’objectif</Link>
         <button className="btn quiet" type="button" onClick={coach.rebuildPlan}>Refaire le plan à partir d’aujourd’hui</button>
         <button className="btn quiet" type="button" onClick={() => { if (confirm('Effacer le plan et les clés de ce téléphone ?')) coach.eraseAll(); }}>Tout effacer</button>
       </div>

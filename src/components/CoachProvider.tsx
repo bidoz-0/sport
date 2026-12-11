@@ -1,7 +1,7 @@
 'use client';
 /* Tout l'état de l'appli vit ici, dans le téléphone : réglages, plan, données de la montre (lues dans intervals.icu à l'ouverture). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { toIso } from '@/engine';
+import { toIso, type Ambition, type Questionnaire } from '@/engine';
 import { createCoachState, DEMO_QUESTIONNAIRE, type CoachState } from '@/lib/coach/state';
 import { fetchRunnerData } from '@/lib/data/intervals';
 import { simulatedRunner } from '@/lib/data/simulated';
@@ -21,6 +21,8 @@ export interface CoachContext {
   sync(): Promise<void>;
   /** Enregistre, nettoie (espaces) et rend les réglages réellement gardés. */
   updateSettings(s: Settings): Settings;
+  /** Crée le plan à partir des réponses du questionnaire. Rend un message d'erreur si les garde-fous le refusent. */
+  createPlan(q: Questionnaire, ambition: Ambition, weeks: number): string | null;
   rebuildPlan(): void;
   eraseAll(): void;
 }
@@ -75,7 +77,7 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
     // Un plan bâti sur le coureur fictif n'a plus de sens dès que les vraies données arrivent : on le refait.
     let st = loadState(localStorage);
     if (!st || (st.simulated && !d.simulated)) {
-      const made = createCoachState(DEMO_QUESTIONNAIRE, d, day);
+      const made = createCoachState(st ? st.questionnaire : DEMO_QUESTIONNAIRE, d, day, st?.ambition, st && st.provisional === false ? st.goal.weeks : undefined);
       if (!made.ok) {
         setFatal('Plan refusé par les garde-fous : ' + made.violations.map(v => v.message).join(' ; '));
         setSyncing(false);
@@ -126,6 +128,13 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
         setSettings(clean);
         void load(clean);
         return clean;
+      },
+      createPlan(q, ambition, weeks) {
+        const made = createCoachState(q, data, today, ambition, weeks);
+        if (!made.ok) return 'Plan refusé par les garde-fous : ' + made.violations.map(v => v.message).join(' ; ');
+        saveState(localStorage, made.state);
+        setState(made.state);
+        return null;
       },
       rebuildPlan() {
         const made = createCoachState(state.questionnaire ?? DEMO_QUESTIONNAIRE, data, today, state.ambition);
