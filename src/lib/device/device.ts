@@ -1,7 +1,7 @@
 /* Tout ce que l'appli garde, sur le téléphone seulement (localStorage) : réglages, clés et plan.
    Rien ne part vers un serveur à nous : il n'y en a pas. */
 import type { CoachState } from '../coach/state';
-import type { RunnerData } from '../data/types';
+import type { ReferencePerformance, RunnerData } from '../data/types';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -18,6 +18,7 @@ export interface Settings {
 const SETTINGS_KEY = 'allure.reglages';
 const STATE_KEY = 'allure.etat';
 const DATA_KEY = 'allure.donnees';
+const REFERENCE_KEY = 'allure.reference';
 const EMPTY: Settings = { intervalsKey: '', athleteId: '', geminiKey: '' };
 
 function readJson(storage: KeyValueStorage, key: string): unknown {
@@ -70,7 +71,22 @@ export function loadRunnerCache(storage: KeyValueStorage): RunnerCache | null {
     ? { data: d, fetchedAt: v.fetchedAt } : null;
 }
 
+/** Meilleure performance récente saisie par le coureur, utilisée seulement si intervals.icu n'a aucune course d'au moins 3 km. */
+export type ManualReference = Pick<ReferencePerformance, 'distanceM' | 'timeMin' | 'label'>;
+
+export function saveManualReference(storage: KeyValueStorage, ref: ManualReference | null): void {
+  if (ref) storage.setItem(REFERENCE_KEY, JSON.stringify(ref));
+  else storage.removeItem(REFERENCE_KEY);
+}
+
+export function loadManualReference(storage: KeyValueStorage): ManualReference | null {
+  const v = readJson(storage, REFERENCE_KEY) as Partial<ManualReference> | null;
+  return v && typeof v.distanceM === 'number' && typeof v.timeMin === 'number' && v.distanceM > 0 && v.timeMin > 0 && typeof v.label === 'string'
+    ? { distanceM: v.distanceM, timeMin: v.timeMin, label: v.label } : null;
+}
+
 export function resetAll(storage: KeyValueStorage): void {
+  storage.removeItem(REFERENCE_KEY);
   storage.removeItem(DATA_KEY);
   storage.removeItem(SETTINGS_KEY);
   storage.removeItem(STATE_KEY);

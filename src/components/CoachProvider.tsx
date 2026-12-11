@@ -7,7 +7,7 @@ import { createCoachState, DEMO_QUESTIONNAIRE, type CoachState } from '@/lib/coa
 import { fetchRunnerData } from '@/lib/data/intervals';
 import { simulatedRunner } from '@/lib/data/simulated';
 import type { RunnerData } from '@/lib/data/types';
-import { loadRunnerCache, loadSettings, loadState, resetAll, saveRunnerCache, saveSettings, saveState, type Settings } from '@/lib/device/device';
+import { loadManualReference, loadRunnerCache, saveManualReference, type ManualReference, loadSettings, loadState, resetAll, saveRunnerCache, saveSettings, saveState, type Settings } from '@/lib/device/device';
 import { localToday } from '@/lib/today';
 
 export interface CoachContext {
@@ -22,6 +22,9 @@ export interface CoachContext {
   sync(): Promise<void>;
   /** Enregistre, nettoie (espaces) et rend les réglages réellement gardés. */
   updateSettings(s: Settings): Settings;
+  /** Performance saisie à la main (utile sans course de 3 km ou plus dans intervals.icu), puis relecture. */
+  setManualReference(ref: ManualReference | null): void;
+  manualReference: ManualReference | null;
   /** Crée le plan à partir des réponses du questionnaire. Rend un message d'erreur si les garde-fous le refusent. */
   createPlan(q: Questionnaire, ambition: Ambition, weeks: number): string | null;
   /** Douleur signalée aujourd'hui. */
@@ -64,7 +67,7 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
     let d: RunnerData;
     let error: string | null = null;
     try {
-      d = hasKeys(s) ? await fetchRunnerData(s, day) : simulatedRunner(day);
+      d = hasKeys(s) ? await fetchRunnerData(s, day, fetch, loadManualReference(localStorage) ?? undefined) : simulatedRunner(day);
       if (!stale() && !d.simulated) saveRunnerCache(localStorage, d, new Date().toISOString());
     } catch (e) {
       d = simulatedRunner(day);
@@ -134,6 +137,11 @@ export function CoachProvider({ children }: { children: React.ReactNode }) {
         setSettings(clean);
         void load(clean);
         return clean;
+      },
+      manualReference: loadManualReference(localStorage),
+      setManualReference(ref) {
+        saveManualReference(localStorage, ref);
+        void load(settings);
       },
       createPlan(q, ambition, weeks) {
         const made = createCoachState(q, data, today, ambition, weeks);

@@ -112,6 +112,24 @@ describe('lecture d’intervals.icu', () => {
     await expect(fetchRunnerData(SETTINGS, today, boom)).rejects.toBeInstanceOf(IntervalsError);
   });
 
+  it('aucune course de 3 km ou plus : utilise le temps saisi à la main au lieu de bloquer', async () => {
+    const shortOnly = [{ start_date_local: isoDaysAgo(3) + 'T07:30:00', type: 'Run', name: 'Court', distance: 2000, moving_time: 700 }];
+    const manual = { distanceM: 5000, timeMin: 26, label: '5 km' };
+    const { fn } = fakeFetch({ activities: shortOnly, wellness });
+    await expect(fetchRunnerData(SETTINGS, today, fn)).rejects.toThrow(/3 km/);
+    const data = await fetchRunnerData(SETTINGS, today, fn, manual);
+    expect(data.reference).toMatchObject({ distanceM: 5000, timeMin: 26, label: '5 km', date: isoDaysAgo(0) });
+    const none = await fetchRunnerData(SETTINGS, today, fakeFetch({ activities: [], wellness }).fn, manual);
+    expect(none.runs).toEqual([]);
+    expect(none.reference.timeMin).toBe(26);
+  });
+
+  it('une vraie course l’emporte sur le temps saisi à la main', async () => {
+    const { fn } = fakeFetch({ activities, wellness });
+    const data = await fetchRunnerData(SETTINGS, today, fn, { distanceM: 5000, timeMin: 20, label: '5 km' });
+    expect(data.reference.timeMin).toBe(24);
+  });
+
   it('pas de HRV ni de course : dit ce qui manque', async () => {
     await expect(fetchRunnerData(SETTINGS, today, fakeFetch({ activities, wellness: [] }).fn)).rejects.toThrow(/HRV|sommeil/i);
     await expect(fetchRunnerData(SETTINGS, today, fakeFetch({ activities: [], wellness }).fn)).rejects.toThrow(/course/i);
